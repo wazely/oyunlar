@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doki Doki Literature Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ffa4d4;
+    --pink-light: #ffcde8;
+    --outline: #bb5599;
+    --outline-dark: #7d2c63;
+    --riffic: "Riffic", "Fredoka", "Baloo 2", "Arial Rounded MT Bold", system-ui, sans-serif;
+    --aller: "Aller", "Lato", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  body { font-family: var(--aller); color: #fff; user-select: none; -webkit-user-select: none; }
+  button { font: inherit; border: 0; background: none; cursor: pointer; }
+
+  /* Beyaz yazı + koyu pembe kontur (oyundaki gibi) */
+  .otext { color: #fff; -webkit-text-stroke: .15em var(--outline); paint-order: stroke fill; }
+  @supports not (paint-order: stroke fill) {
+    .otext { -webkit-text-stroke: 0; text-shadow: 0 0 2px var(--outline), 0 0 2px var(--outline), 1px 1px 0 var(--outline), -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline); }
+  }
+
+  /* Puantiyeli pembe panel */
+  .dots {
+    background-color: rgba(255, 164, 212, .8);
+    background-image:
+      radial-gradient(circle at 25% 25%, rgba(255, 207, 233, .9) 0 12px, transparent 13px),
+      radial-gradient(circle at 75% 75%, rgba(255, 207, 233, .9) 0 12px, transparent 13px);
+    background-size: 48px 48px;
+  }
+  .frame { border: 3px solid #fff; border-radius: 18px; box-shadow: 0 0 0 1px rgba(187, 85, 153, .3), 0 6px 18px rgba(125, 44, 99, .25); }
+
+  .screen { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .screen.active { display: block; }
+
+  /* ---------- Ana menü ---------- */
+  #menu { background: url(/menu.jpeg) center / cover no-repeat, linear-gradient(135deg, #ffe3f1, #ffb9da 55%, #ff9cc9); }
+  .menu-panel {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: clamp(300px, 36vw, 520px);
+    background: linear-gradient(90deg, rgba(255, 255, 255, .94) 0%, rgba(255, 237, 246, .9) 70%, rgba(255, 237, 246, 0) 100%);
+    padding: clamp(18px, 4vh, 44px) clamp(20px, 3vw, 44px);
+    display: flex; flex-direction: column; justify-content: flex-start; gap: clamp(18px, 4vh, 40px);
+  }
+  .logo { width: min(88%, 380px); height: auto; display: block; filter: drop-shadow(0 3px 6px rgba(125, 44, 99, .25)); }
+  .logo-fallback { font: 700 clamp(30px, 4vw, 54px)/1.05 var(--riffic); }
+  .menu-list { display: flex; flex-direction: column; align-items: flex-start; }
+  .mbtn { font: 600 clamp(24px, 2.8vw, 40px)/1.15 var(--riffic); padding: .2em 0; text-align: left; transition: transform .12s ease, color .12s; }
+  .mbtn:hover, .mbtn:focus-visible { color: #ffe3f2; transform: translateX(8px); outline: none; }
+  .mbtn:active { transform: translateX(4px) scale(.98); }
+
+  /* ---------- İndirme ekranı ---------- */
+  #download { background: url(/menu.jpeg) center / cover no-repeat, linear-gradient(135deg, #ffe3f1, #ffb9da 55%, #ff9cc9); }
+  #download::before { content: ""; position: absolute; inset: 0; background: rgba(255, 240, 248, .55); backdrop-filter: blur(3px); }
+  .dl-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, 92vw); padding: clamp(18px, 3.2vh, 34px) clamp(18px, 3vw, 38px); display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+  .dl-card .logo { width: min(55%, 280px); margin: 0 auto; }
+  .dl-title { font: 600 clamp(20px, 2.4vw, 30px)/1.2 var(--riffic); text-align: center; }
+  .dl-track { height: 30px; border-radius: 16px; background: rgba(255, 255, 255, .85); border: 3px solid #fff; box-shadow: inset 0 0 0 2px rgba(187, 85, 153, .35); overflow: hidden; }
+  .dl-fill { height: 100%; width: 0; border-radius: 14px;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .28) 0 12px, transparent 12px 24px), linear-gradient(90deg, #ff7fbd, #ffa4d4);
+    background-size: 34px 34px, 100% 100%; animation: stripes 1s linear infinite; }
+  @keyframes stripes { to { background-position: 34px 0, 0 0; } }
+  .dl-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px; font: 700 clamp(13px, 1.5vw, 18px)/1.3 var(--riffic); }
+  .dl-file { text-align: center; font: 400 clamp(13px, 1.4vw, 17px)/1.3 var(--aller); opacity: .95; }
+  .dl-keep { text-align: center; font: 700 clamp(12px, 1.3vw, 16px)/1.3 var(--aller); color: var(--outline-dark); }
+
+  /* ---------- Sahne ---------- */
+  #scene { background: #000; }
+  #stage { position: absolute; inset: 0; background: url(/background.jpg) center / cover no-repeat, linear-gradient(#cfe7ff, #f6d9ea); }
+  #glitchLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .gbar { position: absolute; mix-blend-mode: screen; animation: gflick .1s steps(1, end) infinite; }
+  @keyframes gflick { 0% { opacity: 1; transform: translateX(0); } 33% { opacity: .15; transform: translateX(4%); } 66% { opacity: 1; transform: translateX(-6%); } }
+  #scene.glitch #stage { animation: gshake .12s steps(2, end) infinite; }
+  @keyframes gshake {
+    0% { transform: translate(0, 0) skewX(0); filter: none; }
+    25% { transform: translate(-1.2%, .6%) skewX(2deg); }
+    50% { transform: translate(1.6%, -.4%) skewX(-3deg); filter: hue-rotate(50deg) contrast(1.7) saturate(2); }
+    75% { transform: translate(-.6%, -.8%) skewX(1deg); filter: invert(.12); }
+    100% { transform: translate(.8%, .5%); }
+  }
+
+  .tbox { position: absolute; left: 1.2%; right: 1.2%; bottom: 1.8%; height: clamp(140px, 26vh, 200px); }
+  .tbox .dots { position: absolute; inset: 0; border-radius: 18px; }
+  .name-tag {
+    position: absolute; left: 4%; top: calc(-1 * clamp(34px, 5.6vh, 52px)); min-width: clamp(110px, 17vw, 210px);
+    height: clamp(34px, 5.6vh, 52px); padding: 0 1.4em; display: flex; align-items: center; justify-content: center;
+    border: 3px solid #fff; border-bottom: 0; border-radius: 14px 14px 0 0;
+    background: rgba(255, 220, 240, .88); font: 600 clamp(18px, 2.3vw, 30px)/1 var(--riffic);
+  }
+  .name-tag[hidden] { display: none; }
+  .tb-text { position: absolute; left: 7%; right: 7%; top: 13%; font: 400 clamp(17px, 2.25vw, 30px)/1.32 var(--aller); letter-spacing: .01em; min-height: 3.2em; }
+  .arrow { position: absolute; right: 2.2%; bottom: 8%; font-size: clamp(16px, 2vw, 26px); animation: arrowbob 1s ease-in-out infinite; visibility: hidden; }
+  @keyframes arrowbob { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+  .qmenu { position: absolute; left: 0; right: 0; bottom: 7px; display: flex; justify-content: center; gap: clamp(8px, 1.6vw, 22px); font: 400 clamp(11px, 1.15vw, 16px)/1 var(--aller); }
+  .qbtn { color: #fff; -webkit-text-stroke: .2em var(--outline); paint-order: stroke fill; padding: 4px 2px; }
+  .qbtn:hover { color: #ffe3f2; }
+  .qbtn.off { color: #e3bad0; cursor: default; }
+  .qbtn.on { color: #fff6a8; }
+
+  .choices { position: absolute; left: 0; right: 0; top: 0; bottom: clamp(160px, 30vh, 230px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 3vh, 28px); }
+  .choices[hidden] { display: none; }
+  .choice { width: min(86vw, 520px); padding: .55em 1em; font: 600 clamp(18px, 2.2vw, 28px)/1.2 var(--riffic); text-align: center; transition: transform .1s, filter .1s; }
+  .choice:hover { filter: brightness(1.12); transform: scale(1.02); }
+
+  .name-wrap { position: absolute; left: 7%; right: 9%; top: 52%; display: flex; align-items: center; gap: 12px; }
+  .name-wrap[hidden] { display: none; }
+  #nameInput { flex: 1; min-width: 0; background: rgba(255, 255, 255, .22); border: 0; border-bottom: 3px solid #fff; border-radius: 8px 8px 0 0; outline: 0; color: #fff; padding: .15em .5em; user-select: text; -webkit-user-select: text;
+    font: 400 clamp(18px, 2.3vw, 30px)/1.3 var(--aller); text-shadow: 0 0 3px var(--outline), 1px 1px 0 var(--outline), -1px -1px 0 var(--outline); caret-color: #fff; }
+  #nameInput.shake { animation: nshake .35s; }
+  @keyframes nshake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+  #nameGo { font-size: clamp(18px, 2.2vw, 28px); }
+
+  /* ---------- Pencere/katmanlar ---------- */
+  #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 50; }
+  .overlay { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(60, 10, 40, .45); }
+  .overlay.open { display: flex; }
+  .pop { width: min(560px, 90vw); padding: 22px 26px; text-align: center; display: flex; flex-direction: column; gap: 18px; }
+  .pop p { font: 400 clamp(16px, 2vw, 24px)/1.35 var(--aller); }
+  .pbtn { align-self: center; min-width: 110px; padding: .4em 1.2em; border-radius: 999px; border: 3px solid #fff; background: #ff8fc8; font: 600 clamp(16px, 1.8vw, 22px)/1.2 var(--riffic); }
+  .pbtn:hover { filter: brightness(1.1); }
+  #histList { max-height: 56vh; overflow-y: auto; text-align: left; display: flex; flex-direction: column; gap: 12px; padding-right: 6px; user-select: text; }
+  .h-who { font: 600 clamp(14px, 1.6vw, 20px) var(--riffic); }
+  .h-line { font: 400 clamp(14px, 1.7vw, 21px)/1.35 var(--aller); }
+
+  /* Çökme: tamamen donma */
+  html.frozen, html.frozen body { cursor: wait !important; }
+  html.frozen * { pointer-events: none !important; animation-play-state: paused !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { .arrow, .dl-fill { animation: none; } }
+</style>
+</head>
+<body>
+
+<!-- ANA MENÜ -->
+<section id="menu" class="screen active">
+  <div class="menu-panel">
+    <img class="logo" src="/ddlclogo.png" alt="Doki Doki Literature Club!">
+    <div class="menu-list">
+      <button class="mbtn otext" id="bNew" data-t="new"></button>
+      <button class="mbtn otext" id="bLoad" data-t="load"></button>
+      <button class="mbtn otext" id="bSet" data-t="settings"></button>
+      <button class="mbtn otext" id="bHelp" data-t="help"></button>
+    </div>
+  </div>
+</section>
+
+<!-- İNDİRME -->
+<section id="download" class="screen">
+  <div class="dl-card dots frame">
+    <img class="logo" src="/ddlclogo.png" alt="">
+    <div class="dl-title otext" data-t="dlTitle"></div>
+    <div class="dl-track"><div class="dl-fill" id="dlFill"></div></div>
+    <div class="dl-row otext"><span id="dlPct">0%</span><span id="dlSize">0.0 MB</span><span id="dlSpeed">0.0 MB/s</span><span id="dlEta">--:--</span></div>
+    <div class="dl-file otext"><span data-t="dlFile"></span> <span id="dlFile">images.rpa</span></div>
+    <div class="dl-keep" data-t="dlKeep"></div>
+  </div>
+</section>
+
+<!-- SAHNE -->
+<section id="scene" class="screen">
+  <div id="stage">
+    <div class="choices" id="choices" hidden></div>
+    <div class="tbox" id="tbox">
+      <div class="dots frame" style="position:absolute;inset:0"></div>
+      <div class="name-tag otext" id="nameTag" hidden></div>
+      <div class="tb-text otext" id="tbText"></div>
+      <div class="name-wrap" id="nameWrap" hidden>
+        <input id="nameInput" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Name">
+        <button class="otext" id="nameGo" aria-label="OK">&#9654;</button>
+      </div>
+      <div class="arrow otext" id="arrow">&#9654;</div>
+      <div class="qmenu">
+        <button class="qbtn" id="qHistory" data-t="history"></button>
+        <button class="qbtn off" id="qSkip" data-t="skip"></button>
+        <button class="qbtn" id="qAuto" data-t="auto"></button>
+        <button class="qbtn" id="qSave" data-t="save"></button>
+        <button class="qbtn" id="qLoad" data-t="load2"></button>
+        <button class="qbtn" id="qSet" data-t="settings2"></button>
+      </div>
+    </div>
+  </div>
+  <div id="glitchLayer"></div>
+</section>
+
+<div id="fade"></div>
+
+<div class="overlay" id="notice">
+  <div class="pop dots frame"><p class="otext" id="noticeText"></p><button class="pbtn otext" id="noticeOk" data-t="ok"></button></div>
+</div>
+<div class="overlay" id="hist">
+  <div class="pop dots frame"><div id="histList"></div><button class="pbtn otext" id="histClose" data-t="close"></button></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const lang = params.get("lang") === "tr" ? "tr" : "en";
+  document.documentElement.lang = lang;
+
+  const STR = {
+    en: {
+      new: "New Game", load: "Load Game", settings: "Settings", help: "Help",
+      na: "This feature isn't available yet.", ok: "OK", close: "Close",
+      dlTitle: "Downloading game data...", dlFile: "Downloading:", dlKeep: "Please keep this window open.",
+      dlDone: "Download complete!", dlStart: "Starting game...",
+      history: "History", skip: "Skip", auto: "Auto", save: "Save", load2: "Load", settings2: "Settings",
+      l1: "Before we begin, there's something I need to ask you.",
+      q18: "Are you 18 years or older?", yes: "Yes, I am.", no: "No, I'm not.",
+      aYes: "Thank you for being honest.",
+      aNo: "...Is that so? Well, I'll pretend I didn't hear that.",
+      askName: "Now then... what's your name?",
+      hello: "Nice to meet you, {n}.",
+      crash: "Just a moment, {n}. I'm getting everything ready for you, so please don't clo"
+    },
+    tr: {
+      new: "Yeni Oyun", load: "Oyunu Yükle", settings: "Ayarlar", help: "Yardım",
+      na: "Bu özellik henüz kullanılamıyor.", ok: "Tamam", close: "Kapat",
+      dlTitle: "Oyun verileri indiriliyor...", dlFile: "İndiriliyor:", dlKeep: "Lütfen bu pencereyi açık tutun.",
+      dlDone: "İndirme tamamlandı!", dlStart: "Oyun başlatılıyor...",
+      history: "Geçmiş", skip: "Atla", auto: "Otomatik", save: "Kaydet", load2: "Yükle", settings2: "Ayarlar",
+      l1: "Başlamadan önce sana bir şey sormam gerekiyor.",
+      q18: "18 yaşından büyük müsün?", yes: "Evet, büyüğüm.", no: "Hayır, değilim.",
+      aYes: "Dürüst olduğun için teşekkürler.",
+      aNo: "...Öyle mi? Peki, duymamış gibi yapacağım.",
+      askName: "Peki... adın ne?",
+      hello: "Tanıştığımıza memnun oldum, {n}.",
+      crash: "Bir saniye, {n}. Her şeyi senin için hazırlıyorum, o yüzden lütfen kapat"
+    }
+  };
+  const T = STR[lang];
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[el.dataset.t] || ""; });
+
+  // Logo yüklenemezse yazıyla değiştir
+  document.querySelectorAll("img.logo").forEach(img => {
+    img.addEventListener("error", () => {
+      if (!img.alt) { img.remove(); return; }
+      const d = document.createElement("div");
+      d.className = "logo logo-fallback otext";
+      d.textContent = "Doki Doki Literature Club!";
+      img.replaceWith(d);
+    }, { once: true });
+  });
+
+  let crashed = false, locked = false, auto = false, started = false;
+  let typing = false, finishNow = null, advanceFn = null, autoTimer = null;
+  let playerName = "";
+  const hist = [];
+
+  // Çökmeden sonra hiçbir şey devam etmesin
+  const wait = ms => new Promise(r => setTimeout(() => { if (!crashed) r(); }, ms));
+  function fade(op, ms) { const f = $("fade"); f.style.transition = "opacity " + ms + "ms ease"; f.style.opacity = op; return wait(ms + 40); }
+  function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
+  const fmt = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+
+  // ---------- Bildirim / geçmiş ----------
+  function notice(msg) { $("noticeText").textContent = msg; $("notice").classList.add("open"); }
+  $("noticeOk").onclick = () => $("notice").classList.remove("open");
+  $("notice").addEventListener("click", e => { if (e.target === $("notice")) $("notice").classList.remove("open"); });
+  ["bLoad", "bSet", "bHelp", "qSave", "qLoad", "qSet"].forEach(id => { $(id).onclick = () => notice(T.na); });
+
+  $("qHistory").onclick = () => {
+    const list = $("histList"); list.innerHTML = "";
+    hist.forEach(h => {
+      const w = document.createElement("div");
+      if (h.who) { const n = document.createElement("div"); n.className = "h-who otext"; n.textContent = h.who; w.appendChild(n); }
+      const t = document.createElement("div"); t.className = "h-line otext"; t.textContent = h.text; w.appendChild(t);
+      list.appendChild(w);
+    });
+    $("hist").classList.add("open"); list.scrollTop = list.scrollHeight;
+  };
+  $("histClose").onclick = () => $("hist").classList.remove("open");
+  $("qAuto").onclick = () => {
+    auto = !auto; $("qAuto").classList.toggle("on", auto);
+    clearTimeout(autoTimer);
+    if (auto && advanceFn) autoTimer = setTimeout(() => advanceFn && advanceFn(), 1200);
+  };
+  $("qSkip").onclick = () => {}; // oyundaki gibi: görülmemiş metin atlanamaz
+
+  // ---------- İndirme ekranı ----------
+  async function download() {
+    const fast = params.has("fast");
+    const dur = fast ? 12 : 180 + Math.random() * 60;       // 3–4 dakika
+    const total = 380 + Math.random() * 120;                // MB
+    const files = [[0, "images.rpa"], [.28, "audio.rpa"], [.52, "scripts.rpa"], [.7, "fonts.rpa"], [.84, "gui.rpa"], [.94, "lib.rpa"]];
+    const bar = $("dlFill"), pct = $("dlPct"), size = $("dlSize"), spd = $("dlSpeed"), eta = $("dlEta"), fileEl = $("dlFile");
+    const t0 = performance.now();
+    let prev = 0, lastT = t0, lastP = 0, speed = 0;
+    await new Promise(resolve => {
+      function frame(now) {
+        if (crashed) return;
+        const t = (now - t0) / 1000, x = Math.min(1, t / dur);
+        let p = x + 0.035 * Math.sin(x * 37) * Math.sin(Math.PI * x);
+        p = x >= 1 ? 1 : Math.min(0.995, Math.max(prev, p)); prev = p;
+        bar.style.width = (p * 100).toFixed(2) + "%";
+        pct.textContent = Math.floor(p * 100) + "%";
+        size.textContent = (p * total).toFixed(1) + " MB / " + total.toFixed(1) + " MB";
+        if (now - lastT > 500) {
+          const inst = (p - lastP) * total / ((now - lastT) / 1000);
+          speed = speed * 0.5 + inst * 0.5; lastT = now; lastP = p;
+          spd.textContent = speed.toFixed(1) + " MB/s";
+          const avg = Math.max(0.3, (p * total) / Math.max(t, 1));
+          eta.textContent = fmt(p > 0.001 ? (1 - p) * total / avg : dur);
+        }
+        fileEl.textContent = files.slice().reverse().find(f => p >= f[0])[1];
+        if (p >= 1) { resolve(); return; }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+    pct.textContent = "100%"; size.textContent = total.toFixed(1) + " MB / " + total.toFixed(1) + " MB"; spd.textContent = "—"; eta.textContent = "00:00";
+    document.querySelector(".dl-title").textContent = T.dlDone;
+    await wait(1500);
+    document.querySelector(".dl-title").textContent = T.dlStart;
+    await wait(1800);
+  }
+
+  // ---------- Diyalog motoru ----------
+  const textEl = $("tbText"), nameTag = $("nameTag"), arrow = $("arrow"), choicesEl = $("choices"), nameWrap = $("nameWrap"), nameInput = $("nameInput");
+
+  function typeLine(text, o = {}) {
+    return new Promise(res => {
+      const who = o.who || "";
+      nameTag.hidden = !who; nameTag.textContent = who;
+      textEl.textContent = ""; arrow.style.visibility = "hidden";
+      advanceFn = null; clearTimeout(autoTimer);
+      const stopAt = o.crashAt != null ? Math.floor(text.length * o.crashAt) : text.length;
+      let i = 0, timer = null;
+      const end = () => {
+        typing = false; finishNow = null;
+        if (o.crashAt != null) { crash(); return; }
+        hist.push({ who, text }); res();
+      };
+      finishNow = () => { clearTimeout(timer); textEl.textContent = text.slice(0, stopAt); end(); };
+      typing = true;
+      (function step() {
+        if (crashed) return;
+        i++; textEl.textContent = text.slice(0, i);
+        if (i >= stopAt) { end(); return; }
+        timer = setTimeout(step, /[.,!?…]/.test(text[i - 1]) ? 150 : 30);
+      })();
+    });
+  }
+  function waitAdvance(len) {
+    return new Promise(res => {
+      arrow.style.visibility = "visible";
+      advanceFn = () => { advanceFn = null; arrow.style.visibility = "hidden"; clearTimeout(autoTimer); res(); };
+      if (auto) autoTimer = setTimeout(() => advanceFn && advanceFn(), 1300 + len * 35);
+    });
+  }
+  async function say(text, o) { await typeLine(text, o); await waitAdvance(text.length); }
+  async function ask(text, options) {
+    await typeLine(text);
+    return new Promise(res => {
+      choicesEl.innerHTML = "";
+      options.forEach((label, idx) => {
+        const b = document.createElement("button");
+        b.className = "choice dots frame otext"; b.textContent = label;
+        b.onclick = () => { choicesEl.hidden = true; hist.push({ who: "", text: "▸ " + label }); res(idx); };
+        choicesEl.appendChild(b);
+      });
+      choicesEl.hidden = false;
+    });
+  }
+  async function askName(prompt) {
+    await typeLine(prompt);
+    return new Promise(res => {
+      nameWrap.hidden = false; nameInput.value = "";
+      setTimeout(() => nameInput.focus(), 60);
+      const submit = () => {
+        const v = nameInput.value.trim();
+        if (!v) { nameInput.classList.remove("shake"); void nameInput.offsetWidth; nameInput.classList.add("shake"); return; }
+        nameWrap.hidden = true; nameInput.blur(); hist.push({ who: "", text: "▸ " + v }); res(v);
+      };
+      nameInput.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); submit(); } };
+      $("nameGo").onclick = submit;
+    });
+  }
+
+  function advanceClick() {
+    if (locked || crashed) return;
+    if (typing && finishNow) finishNow(); else if (advanceFn) advanceFn();
+  }
+  $("scene").addEventListener("click", e => { if (e.target.closest(".qbtn, .choice, .name-wrap, .overlay")) return; advanceClick(); });
+  document.addEventListener("keydown", e => {
+    if (!$("scene").classList.contains("active") || e.target === nameInput) return;
+    if (document.querySelector(".overlay.open")) return;
+    if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); advanceClick(); }
+  });
+
+  // ---------- Çökme ----------
+  function crash() {
+    if (locked) return; locked = true;
+    clearTimeout(autoTimer);
+    $("scene").classList.add("glitch");
+    const g = $("glitchLayer"), cols = ["rgba(255,0,80,.55)", "rgba(0,255,230,.5)", "rgba(255,255,255,.6)", "rgba(0,0,0,.75)"];
+    for (let i = 0; i < 16; i++) {
+      const d = document.createElement("div");
+      d.className = "gbar";
+      d.style.cssText = "top:" + (Math.random() * 96) + "%;height:" + (1.5 + Math.random() * 9) + "%;left:" + (Math.random() * 40 - 20) + "%;width:" + (60 + Math.random() * 60) + "%;background:" + cols[i % 4] + ";animation-delay:" + (-Math.random() * .1) + "s;animation-duration:" + (.07 + Math.random() * .12) + "s";
+      g.appendChild(d);
+    }
+    setTimeout(freeze, 1100 + Math.random() * 600);
+  }
+  function freeze() {
+    crashed = true;
+    document.documentElement.classList.add("frozen");
+    document.title += " (Not Responding)";
+  }
+
+  // ---------- Akış ----------
+  async function script() {
+    await wait(700);
+    await say(T.l1);
+    const a = await ask(T.q18, [T.yes, T.no]);
+    await say(a === 0 ? T.aYes : T.aNo);
+    playerName = await askName(T.askName);
+    await say(T.hello.replace("{n}", () => playerName));
+    await say(T.crash.replace("{n}", () => playerName), { crashAt: .82 });
+  }
+  async function startGame() {
+    if (started) return; started = true;
+    await fade(1, 700);
+    show("download");
+    await fade(0, 700);
+    await download();
+    await fade(1, 1500);          // karartma geçişi
+    show("scene");
+    await wait(1000);
+    await fade(0, 2000);          // arka plan siyahtan açılır
+    await script();
+  }
+  $("bNew").onclick = startGame;
+})();
+</script>
+</body>
+</html>
