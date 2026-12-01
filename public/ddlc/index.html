@@ -84,9 +84,6 @@
 
   /* ---------- Ana menü ---------- */
   .menu-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
-  .menu-girls { position: absolute; right: calc(var(--u) * 1 - max(0px, (100vw - var(--W) * 100) / 2)); bottom: 0; height: 100%; display: flex; align-items: flex-end; justify-content: flex-end; z-index: 3; pointer-events: none; }
-  .menu-girls img { height: calc(var(--u) * 57); width: auto; display: block; margin-left: calc(var(--u) * -4.5); filter: drop-shadow(0 calc(var(--u) * .2) calc(var(--u) * .5) rgba(125, 44, 99, .25)); }
-  .menu-girls img:nth-child(odd) { height: calc(var(--u) * 53); }
   .menu-logo { position: absolute; left: calc(var(--W) * 19); top: calc(var(--W) * 14.15); width: calc(var(--W) * 35); transform: translate(-50%, -50%); z-index: 4; clip-path: circle(calc(var(--W) * 12.9) at 50% 50%); }
   .menu-logo img, .menu-logo .logo-fallback { width: 100%; height: auto; display: block; filter: drop-shadow(0 calc(var(--u) * .22) calc(var(--u) * .45) rgba(125, 44, 99, .28)); }
   .logo-fallback { font: 700 calc(var(--u) * 3.6)/1.05 var(--riffic); text-align: center; }
@@ -128,14 +125,14 @@
   .screen.active.center-fill { display: flex; align-items: center; justify-content: center; text-align: center; }
   #discText { max-width: calc(var(--u) * 70); font: 400 max(14px, calc(var(--u) * 2.1))/1.5 var(--aller); opacity: 0; transition: opacity 1.2s ease; padding: 0 calc(var(--u) * 2); }
   #discText.on { opacity: 1; }
-  #splashBox { width: calc(var(--u) * 28); opacity: 0; transition: opacity 1.2s ease; }
+  #splashBox { width: calc(var(--W) * 40); opacity: 0; transition: opacity 1.2s ease; }
   #splashBox.on { opacity: 1; }
   #splashBox img, #splashBox .logo-fallback { width: 100%; height: auto; display: block; filter: drop-shadow(0 calc(var(--u) * .2) calc(var(--u) * .4) rgba(125, 44, 99, .25)); }
 
   /* ---------- Sahne ---------- */
   #scene { background: var(--bgpink); }
   #stage { position: absolute; inset: 0; background: url(/background.jpg) 0 0 / 100% 100% no-repeat, linear-gradient(180deg, #ffd9ee 0%, #ffeef7 55%, #f5cce5 100%); }
-  #sayoriChr { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: calc(var(--W) * 50); width: auto; z-index: 5; pointer-events: none; }
+  #sayoriChr { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: calc(var(--W) * 58); width: auto; z-index: 5; pointer-events: none; }
   #glitchLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
   .gbar { position: absolute; mix-blend-mode: screen; animation: gflick .1s steps(1, end) infinite; }
   @keyframes gflick { 0% { opacity: 1; transform: translateX(0); } 33% { opacity: .15; transform: translateX(4%); } 66% { opacity: 1; transform: translateX(-6%); } }
@@ -148,7 +145,7 @@
     100% { transform: translate(.8%, .5%); }
   }
 
-  .tbox { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--u) * 1.6); width: calc(var(--u) * 74); height: calc(var(--u) * 13.4); z-index: 8; }
+  .tbox { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--W) * .6); width: calc(var(--W) * 64); height: calc(var(--W) * 11.4); z-index: 8; }
   .tbox .dots { position: absolute; inset: 0; }
   .name-tag {
     position: absolute; left: calc(var(--u) * 3); top: calc(var(--u) * -3.5); min-width: calc(var(--u) * 14); height: calc(var(--u) * 3.5); padding: 0 calc(var(--u) * 1.6);
@@ -240,6 +237,37 @@
   .srange::-webkit-slider-thumb { -webkit-appearance: none; width: calc(var(--W) * 1.1); height: calc(var(--W) * 1.1); background: #fff; border: calc(var(--W) * .2) solid #6f666c; border-radius: calc(var(--W) * .25); margin-top: calc(var(--W) * -.44); }
   .srange::-moz-range-thumb { width: calc(var(--W) * .8); height: calc(var(--W) * .8); background: #fff; border: calc(var(--W) * .2) solid #6f666c; border-radius: calc(var(--W) * .25); }
   .s-ver { position: absolute; right: calc(var(--W) * 1.2); bottom: calc(var(--W) * .8); font: 400 calc(var(--W) * 1.1) var(--aller); color: #333; z-index: 4; }
+  /* ---------- Menü kızları (fotoğraftaki dizilim) ---------- */
+  .menu-girls { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .menu-girls img { position: absolute; width: auto; transform: translateX(-50%); filter: drop-shadow(0 calc(var(--W) * .2) calc(var(--W) * .5) rgba(125, 44, 99, .25)); }
+  .g-y { left: 46%; height: calc(var(--W) * 48); bottom: calc(var(--W) * 6); z-index: 1; }
+  .g-n { left: 59%; height: calc(var(--W) * 46); bottom: calc(var(--W) * 4.5); z-index: 2; }
+  .g-s { left: 38.5%; height: calc(var(--W) * 47); bottom: calc(var(--W) * -1.5); z-index: 3; }
+  .g-m { left: 75%; height: calc(var(--W) * 51); bottom: calc(var(--W) * -4); z-index: 4; }
+  @keyframes logoIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.55) rotate(-6deg); } to { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); } }
+  @keyframes girlIn { from { opacity: 0; transform: translate(-50%, calc(var(--W) * 10)); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes listIn { from { opacity: 0; transform: translateX(calc(var(--W) * -3)); } to { opacity: 1; transform: none; } }
+  #menu.enter .menu-logo { animation: logoIn 1s cubic-bezier(.2, .9, .3, 1.15) .15s both; }
+  #menu.enter .menu-girls img { animation: girlIn .9s cubic-bezier(.2, .8, .2, 1) both; }
+  #menu.enter .g-s { animation-delay: .45s; } #menu.enter .g-y { animation-delay: .6s; } #menu.enter .g-n { animation-delay: .75s; } #menu.enter .g-m { animation-delay: .9s; }
+  #menu.enter .menu-list { animation: listIn .8s ease 1s both; }
+
+  /* ---------- Diyalog kutusu ve seçimler (fotoğraftaki gibi) ---------- */
+  .tbox .dots { background-color: rgba(255, 233, 245, .8); background-image: radial-gradient(circle at 25% 25%, rgba(255, 190, 226, .75) 0 calc(var(--u) * .85), transparent calc(var(--u) * .9)), radial-gradient(circle at 75% 75%, rgba(255, 190, 226, .75) 0 calc(var(--u) * .85), transparent calc(var(--u) * .9)); border: calc(var(--W) * .16) solid #fff; box-shadow: 0 0 0 calc(var(--W) * .1) rgba(255, 170, 215, .8), 0 calc(var(--W) * .3) calc(var(--W) * 1) rgba(125, 44, 99, .18); }
+  .name-tag { left: calc(var(--W) * 1.8); top: calc(var(--W) * -3.3); }
+  .tb-text.otext { color: #24141d; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none; }
+  .qbtn { color: #6e5b68; -webkit-text-stroke: 0; }
+  .qbtn:hover, .qbtn.on { color: #e0408f; }
+  .qbtn.off { color: #b9a9b3; }
+  .choices { gap: calc(var(--W) * 1.1); }
+  .choice { width: calc(var(--W) * 33); padding: .32em 1em; background: rgba(255, 232, 244, .95); border: calc(var(--W) * .16) solid #fff; border-radius: calc(var(--W) * .45); box-shadow: 0 0 0 calc(var(--W) * .08) rgba(255, 170, 215, .75); color: #1d1219; font: 700 max(13px, calc(var(--W) * 1.55))/1.25 var(--aller); }
+
+  /* ---------- Siteye girmeden önceki açılış ---------- */
+  #pre { position: fixed; inset: 0; z-index: 90; background: #222 url(/wallpaper.jpg) center center / cover no-repeat; transition: opacity 1s ease; display: flex; align-items: center; justify-content: center; text-align: center; }
+  #pre::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .28); }
+  #preText { position: relative; color: #fff; font: 700 max(16px, calc(var(--W) * 2.6))/1.5 var(--aller); text-shadow: 0 2px 8px rgba(0, 0, 0, .7), 0 0 2px #000; white-space: pre-line; opacity: 0; transition: opacity .8s ease; padding: 0 6vw; }
+  #preText.on { opacity: 1; }
+  #preBlack { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 1s ease; }
 </style>
 </head>
 <body data-s="menu">
@@ -256,10 +284,10 @@
       <path d="M0 720 L1280 720 L1280 655 Q640 692 0 655 Z" fill="#ffd6ee" opacity=".55"/>
     </svg>
     <div class="menu-girls" aria-hidden="true">
-      <img src="/monika.png" alt="Monika">
-      <img src="/sayori.png" alt="Sayori">
-      <img src="/natsuki.png" alt="Natsuki">
-      <img src="/yuri.png" alt="Yuri">
+      <img class="g-y" src="/yuri.png" alt="Yuri">
+      <img class="g-n" src="/natsuki.png" alt="Natsuki">
+      <img class="g-s" src="/sayori.png" alt="Sayori">
+      <img class="g-m" src="/monika.png" alt="Monika">
     </div>
     <div class="menu-logo"><img src="/ddlclogo.png" alt="Doki Doki Literature Club!"></div>
     <div class="menu-list">
@@ -321,7 +349,7 @@
   <section id="disc" class="screen black center-fill"><div id="discText" class="otext"></div></section>
 
   <!-- AÇILIŞ LOGOSU -->
-  <section id="splash" class="screen black center-fill"><div id="splashBox"><img class="logo" src="/ddlclogo.png" alt="Doki Doki Literature Club!"></div></section>
+  <section id="splash" class="screen black center-fill"><div id="splashBox"><img class="logo" src="/teamsalvato.png" alt="Team Salvato"></div></section>
 
   <!-- SAHNE -->
   <section id="scene" class="screen">
@@ -359,6 +387,7 @@
 </div>
 <div id="fade"></div>
 <div id="fatal"></div>
+<div id="pre"><div id="preText"></div><div id="preBlack"></div></div>
 
 <script>
 (() => {
@@ -399,7 +428,7 @@
     img.addEventListener("error", () => {
       const d = document.createElement("div");
       d.className = "logo logo-fallback otext";
-      d.textContent = "Doki Doki Literature Club!";
+      d.textContent = img.alt || "Doki Doki Literature Club!";
       img.replaceWith(d);
     }, { once: true });
   });
@@ -548,7 +577,7 @@
       choicesEl.innerHTML = "";
       options.forEach((label, idx) => {
         const b = document.createElement("button");
-        b.className = "choice dots frame otext"; b.textContent = label;
+        b.className = "choice"; b.textContent = label;
         b.onclick = () => { choicesEl.hidden = true; hist.push({ who: "", text: "▸ " + label }); res(idx); };
         choicesEl.appendChild(b);
       });
@@ -625,20 +654,20 @@
     await download();
 
     await fade(1, 1400);
+    show("splash");
+    await fade(0, 500);
+    await wait(400);
+    $("splashBox").classList.add("on");
+    await wait(4000);                        // logo 4 saniye görünür
+    $("splashBox").classList.remove("on");
+    await wait(1400);
+
     show("disc");
     $("discText").textContent = D.disc;
-    await fade(0, 500);
     await wait(500);
     $("discText").classList.add("on");
     await wait(1200 + 7000);
     $("discText").classList.remove("on");
-    await wait(1500);
-
-    show("splash");
-    await wait(600);
-    $("splashBox").classList.add("on");
-    await wait(1200 + 1500);
-    $("splashBox").classList.remove("on");
     await wait(1500);
 
     await fade(1, 10);
@@ -648,6 +677,22 @@
     await script();
   }
   $("bNew").onclick = startGame;
+
+  // ---------- Siteye girmeden önceki açılış ekranı ----------
+  (async function preIntro() {
+    const sl = ms => new Promise(r => setTimeout(r, ms));
+    const t = $("preText"), pre = $("pre");
+    const slides = [
+      "Bu oyun enbabaoyunlar için özel\nolarak yeniden oluşturulmuştur.",
+      "Team Salvato ile ilişkili\ndeğildir.\n\nOyunu çalıştıran aqua launcher'a\nteşekkür ederiz! ❤️\n\nÇok az kaldı..."
+    ];
+    await sl(400);
+    for (const txt of slides) { t.textContent = txt; t.classList.add("on"); await sl(4200); t.classList.remove("on"); await sl(800); }
+    $("preBlack").style.opacity = 1; await sl(1000);
+    $("menu").classList.add("enter");
+    pre.style.opacity = 0; await sl(1000); pre.remove();
+  })();
+
 })();
 </script>
 </body>
