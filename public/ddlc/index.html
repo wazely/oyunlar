@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --u: min(1vw, 1.77778vh);
+    --W: min(1vw, 1.77778vh);
+    --u: calc(var(--W) * .82);
     --pink: #ff80bf;
     --pink-soft: #ffe6f4;
     --bgpink: #ffcde9;
@@ -26,8 +27,8 @@
 
   #game {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    width: calc(var(--u) * 100); height: calc(var(--u) * 56.25);
-    overflow: hidden; background: var(--bgpink);
+    width: calc(var(--W) * 100); height: calc(var(--W) * 56.25);
+    overflow: hidden; z-index: 1;
   }
 
   /* Daha beyaz yazı: ince ve koyu kontur (orijinal DDLC gibi) */
@@ -85,10 +86,10 @@
   .menu-girls { position: absolute; right: calc(var(--u) * 1); bottom: 0; height: 100%; display: flex; align-items: flex-end; justify-content: flex-end; z-index: 3; pointer-events: none; }
   .menu-girls img { height: calc(var(--u) * 50); width: auto; display: block; margin-left: calc(var(--u) * -4.5); filter: drop-shadow(0 calc(var(--u) * .2) calc(var(--u) * .5) rgba(125, 44, 99, .25)); }
   .menu-girls img:nth-child(odd) { height: calc(var(--u) * 47); }
-  .menu-logo { position: absolute; left: calc(var(--u) * 19); top: calc(var(--u) * 14.1); width: calc(var(--u) * 24.5); transform: translate(-50%, -50%); z-index: 4; }
+  .menu-logo { position: absolute; left: calc(var(--W) * 19); top: calc(var(--W) * 14.15); width: calc(var(--W) * 29); transform: translate(-50%, -50%); z-index: 4; clip-path: circle(calc(var(--W) * 12.5) at 50% 50%); }
   .menu-logo img, .menu-logo .logo-fallback { width: 100%; height: auto; display: block; filter: drop-shadow(0 calc(var(--u) * .22) calc(var(--u) * .45) rgba(125, 44, 99, .28)); }
   .logo-fallback { font: 700 calc(var(--u) * 3.6)/1.05 var(--riffic); text-align: center; }
-  .menu-list { position: absolute; left: calc(var(--u) * 6.2); top: calc(var(--u) * 31.8); display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * .15); z-index: 4; }
+  .menu-list { position: absolute; left: calc(var(--W) * 6.2); top: calc(var(--W) * 31.8); display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * .15); z-index: 4; }
   .mbtn {
     position: relative;
     font: 600 calc(var(--u) * 2.25)/calc(var(--u) * 3.9) var(--riffic);
@@ -133,7 +134,7 @@
   /* ---------- Sahne ---------- */
   #scene { background: var(--bgpink); }
   #stage { position: absolute; inset: 0; background: url(/background.jpg) 0 0 / 100% 100% no-repeat, linear-gradient(180deg, #ffd9ee 0%, #ffeef7 55%, #f5cce5 100%); }
-  #sayoriChr { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: calc(var(--u) * 54); width: auto; z-index: 5; pointer-events: none; }
+  #sayoriChr { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: calc(var(--W) * 50); width: auto; z-index: 5; pointer-events: none; }
   #glitchLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
   .gbar { position: absolute; mix-blend-mode: screen; animation: gflick .1s steps(1, end) infinite; }
   @keyframes gflick { 0% { opacity: 1; transform: translateX(0); } 33% { opacity: .15; transform: translateX(4%); } 66% { opacity: 1; transform: translateX(-6%); } }
@@ -194,12 +195,25 @@
   .h-who { font: 600 max(12px, calc(var(--u) * 1.3)) var(--riffic); }
   .h-line { font: 400 max(12px, calc(var(--u) * 1.4))/1.35 var(--aller); }
 
+  /* Tam ekran arka plan: görseller cover ile ekranı doldurur, bozulmaz, boşluk kalmaz */
+  #bgfull { position: fixed; inset: 0; z-index: 0; background-color: #ffe3f2;
+    background-image: radial-gradient(circle at 50% 50%, #ffc6e5 0 calc(var(--W) * 4.1), transparent calc(var(--W) * 4.2)), radial-gradient(circle at 50% 50%, #ffc6e5 0 calc(var(--W) * 4.1), transparent calc(var(--W) * 4.2));
+    background-size: calc(var(--W) * 16.8) calc(var(--W) * 21.6), calc(var(--W) * 16.8) calc(var(--W) * 21.6);
+    background-position: 0 0, calc(var(--W) * 8.4) calc(var(--W) * 10.8); }
+  body[data-s="menu"] #bgfull { background-color: #fff;
+    background-image: radial-gradient(circle at 50% 50%, var(--dot) 0 calc(var(--W) * 4.1), transparent calc(var(--W) * 4.2)), radial-gradient(circle at 50% 50%, var(--dot) 0 calc(var(--W) * 4.1), transparent calc(var(--W) * 4.2)); }
+  body[data-s="download"] #bgfull { background: url("/menu.jpeg") center center / cover no-repeat, #ffe8f5; }
+  body[data-s="scene"] #bgfull { background: url(/background.jpg) center center / cover no-repeat, linear-gradient(180deg, #ffd9ee 0%, #ffeef7 55%, #f5cce5 100%); }
+  body.gl #bgfull { animation: gshake .12s steps(2, end) infinite; }
+  #game, .screen, #stage, #scene, .polka, .black, #download.polka { background: none !important; }
+  #fade { background-color: #ffe3f2; }
   html.frozen, html.frozen body { cursor: wait !important; }
   html.frozen * { pointer-events: none !important; animation-play-state: paused !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { .arrow, .dl-fill { animation: none; } }
 </style>
 </head>
-<body>
+<body data-s="menu">
+<div id="bgfull"></div>
 <div id="game">
 
   <!-- ANA MENÜ -->
@@ -333,7 +347,7 @@
 
   const wait = ms => new Promise(r => setTimeout(() => { if (!crashed) r(); }, ms));
   function fade(op, ms) { const f = $("fade"); f.style.transition = "opacity " + ms + "ms ease"; f.style.opacity = op; return wait(ms + 40); }
-  function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
+  function show(id) { document.body.dataset.s = id; document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
   const fmt = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
 
   // ---------- Bildirim / geçmiş ----------
@@ -489,7 +503,7 @@
   function crash() {
     if (locked) return; locked = true;
     clearTimeout(autoTimer);
-    $("scene").classList.add("glitch");
+    $("scene").classList.add("glitch"); document.body.classList.add("gl");
     const g = $("glitchLayer"), cols = ["rgba(255,0,80,.55)", "rgba(0,255,230,.5)", "rgba(255,255,255,.6)", "rgba(0,0,0,.75)"];
     for (let i = 0; i < 16; i++) {
       const d = document.createElement("div");
