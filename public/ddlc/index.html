@@ -31,7 +31,7 @@
   }
 
   /* Daha beyaz yazı: ince ve koyu kontur (orijinal DDLC gibi) */
-  .otext { color: #fff; -webkit-text-stroke: .08em var(--outline); paint-order: stroke fill; }
+  .otext { color: #fff; -webkit-text-stroke: .15em var(--outline); paint-order: stroke fill; }
   @supports not (paint-order: stroke fill) {
     .otext { -webkit-text-stroke: 0; text-shadow: 0 0 2px var(--outline), 1px 1px 0 var(--outline), -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline); }
   }
@@ -71,7 +71,14 @@
   .screen { position: absolute; inset: 0; display: none; overflow: hidden; }
   .screen.active { display: block; }
   /* Siyah yerine pembe arka plan */
-  .black { background: radial-gradient(circle at 50% 40%, #ffe6f4 0%, #ffcde9 70%, #ffb7de 100%); }
+  .black {
+    background-color: #ffe3f2;
+    background-image:
+      radial-gradient(circle at 50% 50%, #ffc6e5 0 calc(var(--u) * 4.1), transparent calc(var(--u) * 4.2)),
+      radial-gradient(circle at 50% 50%, #ffc6e5 0 calc(var(--u) * 4.1), transparent calc(var(--u) * 4.2));
+    background-size: calc(var(--u) * 16.8) calc(var(--u) * 21.6), calc(var(--u) * 16.8) calc(var(--u) * 21.6);
+    background-position: 0 0, calc(var(--u) * 8.4) calc(var(--u) * 10.8);
+  }
 
   /* ---------- Ana menü ---------- */
   .menu-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
@@ -95,7 +102,7 @@
     position: absolute; left: calc(var(--u) * -2.1); top: 50%;
     transform: translateY(-50%) translateX(calc(var(--u) * -.4));
     opacity: 0; color: #fff;
-    -webkit-text-stroke: .1em var(--outline); paint-order: stroke fill;
+    -webkit-text-stroke: .14em var(--outline); paint-order: stroke fill;
     transition: opacity .14s ease, transform .14s ease;
   }
   .mbtn:hover, .mbtn:focus-visible { color: #fff0f9; transform: translateX(calc(var(--u) * .8)); outline: none; }
@@ -150,11 +157,11 @@
     font: 600 max(13px, calc(var(--u) * 1.75))/1 var(--riffic);
   }
   .name-tag[hidden] { display: none; }
-  .tb-text { position: absolute; left: calc(var(--u) * 5.2); right: calc(var(--u) * 5.2); top: calc(var(--u) * 2.1); font: 400 max(13px, calc(var(--u) * 1.7))/1.38 var(--aller); letter-spacing: .01em; -webkit-text-stroke: .06em var(--outline-dark); }
+  .tb-text { position: absolute; left: calc(var(--u) * 5.2); right: calc(var(--u) * 5.2); top: calc(var(--u) * 2.1); font: 400 max(13px, calc(var(--u) * 1.7))/1.38 var(--aller); letter-spacing: .01em; }
   .arrow { position: absolute; right: calc(var(--u) * 1.8); bottom: calc(var(--u) * 1); font-size: max(12px, calc(var(--u) * 1.5)); animation: arrowbob 1s ease-in-out infinite; visibility: hidden; }
   @keyframes arrowbob { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(calc(var(--u) * .4)); } }
   .qmenu { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * .5); display: flex; justify-content: center; gap: calc(var(--u) * 1.5); font: 400 max(9px, calc(var(--u) * .95))/1 var(--aller); }
-  .qbtn { color: #fff; -webkit-text-stroke: .12em var(--outline); paint-order: stroke fill; padding: calc(var(--u) * .3) calc(var(--u) * .1); transition: transform .1s ease, color .1s ease; }
+  .qbtn { color: #fff; -webkit-text-stroke: .2em var(--outline); paint-order: stroke fill; padding: calc(var(--u) * .3) calc(var(--u) * .1); transition: transform .1s ease, color .1s ease; }
   .qbtn:hover { color: #fff0f9; transform: translateY(calc(var(--u) * -.1)); }
   .qbtn.off { color: #ebc4da; cursor: default; }
   .qbtn.on { color: #fff6a8; }
@@ -173,7 +180,10 @@
   #nameGo { font-size: max(14px, calc(var(--u) * 1.6)); }
 
   /* ---------- Katmanlar ---------- */
-  #fade { position: fixed; inset: 0; background: var(--bgpink); opacity: 0; pointer-events: none; z-index: 50; }
+  #fade { position: fixed; inset: 0; background-color: #ffe3f2;
+    background-image: radial-gradient(circle at 50% 50%, #ffc6e5 0 calc(var(--u) * 4.1), transparent calc(var(--u) * 4.2)), radial-gradient(circle at 50% 50%, #ffc6e5 0 calc(var(--u) * 4.1), transparent calc(var(--u) * 4.2));
+    background-size: calc(var(--u) * 16.8) calc(var(--u) * 21.6), calc(var(--u) * 16.8) calc(var(--u) * 21.6);
+    background-position: 0 0, calc(var(--u) * 8.4) calc(var(--u) * 10.8); opacity: 0; pointer-events: none; z-index: 50; }
   .overlay { position: absolute; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(60, 10, 40, .4); }
   .overlay.open { display: flex; }
   .pop { width: calc(var(--u) * 46); padding: calc(var(--u) * 2) calc(var(--u) * 2.4); text-align: center; display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
