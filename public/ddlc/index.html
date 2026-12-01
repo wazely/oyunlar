@@ -28,8 +28,9 @@
   #game {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: calc(var(--W) * 100); height: calc(var(--W) * 56.25);
-    overflow: hidden; z-index: 1;
+    overflow: visible; z-index: 1;
   }
+  #menu, #settings { overflow: visible; }
 
   /* Daha beyaz yazı: ince ve koyu kontur (orijinal DDLC gibi) */
   .otext { color: #fff; -webkit-text-stroke: .15em var(--outline); paint-order: stroke fill; }
@@ -83,10 +84,10 @@
 
   /* ---------- Ana menü ---------- */
   .menu-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
-  .menu-girls { position: absolute; right: calc(var(--u) * 1); bottom: 0; height: 100%; display: flex; align-items: flex-end; justify-content: flex-end; z-index: 3; pointer-events: none; }
-  .menu-girls img { height: calc(var(--u) * 50); width: auto; display: block; margin-left: calc(var(--u) * -4.5); filter: drop-shadow(0 calc(var(--u) * .2) calc(var(--u) * .5) rgba(125, 44, 99, .25)); }
-  .menu-girls img:nth-child(odd) { height: calc(var(--u) * 47); }
-  .menu-logo { position: absolute; left: calc(var(--W) * 19); top: calc(var(--W) * 14.15); width: calc(var(--W) * 29); transform: translate(-50%, -50%); z-index: 4; clip-path: circle(calc(var(--W) * 12.5) at 50% 50%); }
+  .menu-girls { position: absolute; right: calc(var(--u) * 1 - max(0px, (100vw - var(--W) * 100) / 2)); bottom: 0; height: 100%; display: flex; align-items: flex-end; justify-content: flex-end; z-index: 3; pointer-events: none; }
+  .menu-girls img { height: calc(var(--u) * 57); width: auto; display: block; margin-left: calc(var(--u) * -4.5); filter: drop-shadow(0 calc(var(--u) * .2) calc(var(--u) * .5) rgba(125, 44, 99, .25)); }
+  .menu-girls img:nth-child(odd) { height: calc(var(--u) * 53); }
+  .menu-logo { position: absolute; left: calc(var(--W) * 19); top: calc(var(--W) * 14.15); width: calc(var(--W) * 35); transform: translate(-50%, -50%); z-index: 4; clip-path: circle(calc(var(--W) * 12.9) at 50% 50%); }
   .menu-logo img, .menu-logo .logo-fallback { width: 100%; height: auto; display: block; filter: drop-shadow(0 calc(var(--u) * .22) calc(var(--u) * .45) rgba(125, 44, 99, .28)); }
   .logo-fallback { font: 700 calc(var(--u) * 3.6)/1.05 var(--riffic); text-align: center; }
   .menu-list { position: absolute; left: calc(var(--W) * 6.2); top: calc(var(--W) * 31.8); display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * .15); z-index: 4; }
@@ -200,13 +201,16 @@
     background-image: radial-gradient(circle at 50% 50%, #ffc6e5 0 calc(var(--W) * 4.1), transparent calc(var(--W) * 4.2)), radial-gradient(circle at 50% 50%, #ffc6e5 0 calc(var(--W) * 4.1), transparent calc(var(--W) * 4.2));
     background-size: calc(var(--W) * 16.8) calc(var(--W) * 21.6), calc(var(--W) * 16.8) calc(var(--W) * 21.6);
     background-position: 0 0, calc(var(--W) * 8.4) calc(var(--W) * 10.8); }
-  body[data-s="menu"] #bgfull { background-color: #fff;
+  body[data-s="menu"] #bgfull, body[data-s="settings"] #bgfull { background-color: #fff;
     background-image: radial-gradient(circle at 50% 50%, var(--dot) 0 calc(var(--W) * 4.1), transparent calc(var(--W) * 4.2)), radial-gradient(circle at 50% 50%, var(--dot) 0 calc(var(--W) * 4.1), transparent calc(var(--W) * 4.2)); }
   body[data-s="download"] #bgfull { background: url("/menu.jpeg") center center / cover no-repeat, #ffe8f5; }
   body[data-s="scene"] #bgfull { background: url(/background.jpg) center center / cover no-repeat, linear-gradient(180deg, #ffd9ee 0%, #ffeef7 55%, #f5cce5 100%); }
   body.gl #bgfull { animation: gshake .12s steps(2, end) infinite; }
   #game, .screen, #stage, #scene, .polka, .black, #download.polka { background: none !important; }
-  #fade { background-color: #ffe3f2; }
+  #fade { background: #fff !important; }
+  body[data-s="disc"] #bgfull, body[data-s="splash"] #bgfull { background: #fff; }
+  #fatal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; text-align: center; background: #000; color: #fff; padding: 0 6vw; font: 400 max(14px, calc(var(--W) * 2.1))/1.5 var(--aller); }
+  #fatal.on { display: flex; }
   #sprites img { position: absolute; bottom: 0; height: calc(var(--W) * 52); width: auto; transform: translateX(-50%); z-index: 5; display: none; pointer-events: none; transition: left .45s ease, filter .3s ease; }
   #bgfull { transition: filter 1.2s ease; }
   body[data-m="dark"] #bgfull { filter: brightness(.4) saturate(.6); }
@@ -215,6 +219,27 @@
   html.frozen, html.frozen body { cursor: wait !important; }
   html.frozen * { pointer-events: none !important; animation-play-state: paused !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { .arrow, .dl-fill { animation: none; } }
+  /* Sol panel uzantıları: ekran 16:9 değilse boşluk kalmasın */
+  .ext { position: absolute; background: #fde0f1; pointer-events: none; }
+  .ext.l { right: 100%; top: 0; bottom: 0; width: max(0px, calc((100vw - var(--W) * 100) / 2 + 2px)); }
+  .ext.t { left: 0; bottom: 100%; height: max(0px, calc((100vh - var(--W) * 56.25) / 2 + 2px)); width: calc(var(--W) * 24.3); border-right: calc(var(--W) * 1.7) solid #ffb0da; }
+  .ext.b { left: 0; top: 100%; height: max(0px, calc((100vh - var(--W) * 56.25) / 2 + 2px)); width: calc(var(--W) * 19); border-right: calc(var(--W) * 1.7) solid #ffb0da; }
+  #settings .ext.t { width: calc(var(--W) * 20.8); } #settings .ext.b { width: calc(var(--W) * 20.4); }
+
+  /* ---------- Ayarlar ---------- */
+  .s-title { position: absolute; left: calc(var(--W) * 4.1); top: calc(var(--W) * 2.9); font: 700 calc(var(--W) * 3.3)/1 var(--riffic); z-index: 4; }
+  .s-ret { position: absolute; left: calc(var(--W) * 6.4); top: calc(var(--W) * 50.4); z-index: 4; }
+  .mbtn.cur { color: #fff0f9; -webkit-text-stroke-color: #e8b9d6; pointer-events: none; }
+  .sh { position: absolute; z-index: 4; font: 600 calc(var(--W) * 2.2)/1 var(--riffic); }
+  .sopt { position: absolute; z-index: 4; font: 400 calc(var(--W) * 1.9)/1 var(--aller); color: #b7a6b2; transition: color .12s ease; }
+  .sopt:hover { color: #ff8cc6; }
+  .sopt.sel { color: #ff5fae; }
+  .srange { position: absolute; z-index: 4; width: calc(var(--W) * 27); height: calc(var(--W) * 2); -webkit-appearance: none; appearance: none; background: transparent; margin: 0; cursor: pointer; }
+  .srange::-webkit-slider-runnable-track { height: calc(var(--W) * .22); background: #6f666c; border-radius: 99px; }
+  .srange::-moz-range-track { height: calc(var(--W) * .22); background: #6f666c; border-radius: 99px; }
+  .srange::-webkit-slider-thumb { -webkit-appearance: none; width: calc(var(--W) * 1.1); height: calc(var(--W) * 1.1); background: #fff; border: calc(var(--W) * .2) solid #6f666c; border-radius: calc(var(--W) * .25); margin-top: calc(var(--W) * -.44); }
+  .srange::-moz-range-thumb { width: calc(var(--W) * .8); height: calc(var(--W) * .8); background: #fff; border: calc(var(--W) * .2) solid #6f666c; border-radius: calc(var(--W) * .25); }
+  .s-ver { position: absolute; right: calc(var(--W) * 1.2); bottom: calc(var(--W) * .8); font: 400 calc(var(--W) * 1.1) var(--aller); color: #333; z-index: 4; }
 </style>
 </head>
 <body data-s="menu">
@@ -223,6 +248,7 @@
 
   <!-- ANA MENÜ -->
   <section id="menu" class="screen polka active">
+    <div class="ext l"></div><div class="ext t"></div><div class="ext b"></div>
     <svg class="menu-art" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 0H300V340C298 450 270 610 232 720H0Z" fill="#fde0f1"/>
       <path d="M300 300V340C298 450 270 610 232 720" fill="none" stroke="#ffb0da" stroke-width="22"/>
@@ -243,6 +269,40 @@
       <button class="mbtn otext" id="bHelp">Help</button>
       <button class="mbtn otext" id="bQuit">Quit</button>
     </div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section id="settings" class="screen">
+    <div class="ext l"></div><div class="ext t"></div><div class="ext b"></div>
+    <svg class="menu-art" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0H255C310 220 315 480 250 720H0Z" fill="#fde0f1"/>
+      <path d="M255 0C310 220 315 480 250 720" fill="none" stroke="#ffb0da" stroke-width="22"/>
+    </svg>
+    <div class="s-title otext">Settings</div>
+    <div class="sh otext" style="left:calc(var(--W)*29);top:calc(var(--W)*11.3)">Display</div>
+    <button class="sopt sel" data-g="disp" data-v="win" style="left:calc(var(--W)*31.3);top:calc(var(--W)*14.4)">Window</button>
+    <button class="sopt" data-g="disp" data-v="full" style="left:calc(var(--W)*31.3);top:calc(var(--W)*17.3)">Fullscreen</button>
+    <div class="sh otext" style="left:calc(var(--W)*46.7);top:calc(var(--W)*11.3)">Skip</div>
+    <button class="sopt" data-g="skip" data-v="unseen" style="left:calc(var(--W)*48.8);top:calc(var(--W)*14.4)">Unseen Text</button>
+    <button class="sopt" data-g="skip" data-v="choices" style="left:calc(var(--W)*48.8);top:calc(var(--W)*17.3)">After Choices</button>
+    <div class="sh otext" style="left:calc(var(--W)*29);top:calc(var(--W)*24)">Text Speed</div>
+    <input class="srange" id="rTxt" type="range" min="0" max="100" value="45" style="left:calc(var(--W)*29);top:calc(var(--W)*26.5)">
+    <div class="sh otext" style="left:calc(var(--W)*29);top:calc(var(--W)*29.3)">Auto-Forward Time</div>
+    <input class="srange" id="rAuto" type="range" min="0" max="100" value="50" style="left:calc(var(--W)*29);top:calc(var(--W)*31.8)">
+    <div class="sh otext" style="left:calc(var(--W)*64.3);top:calc(var(--W)*24)">Music Volume</div>
+    <input class="srange" id="rMus" type="range" min="0" max="100" value="87" style="left:calc(var(--W)*64.3);top:calc(var(--W)*26.5)">
+    <div class="sh otext" style="left:calc(var(--W)*64.3);top:calc(var(--W)*29.3)">Sound Volume</div>
+    <input class="srange" id="rSnd" type="range" min="0" max="100" value="87" style="left:calc(var(--W)*64.3);top:calc(var(--W)*31.8)">
+    <button class="sopt" data-g="mute" data-v="mute" style="left:calc(var(--W)*66.4);top:calc(var(--W)*34.4)">Mute All</button>
+    <div class="menu-list">
+      <button class="mbtn otext" id="sNew">New Game</button>
+      <button class="mbtn otext" id="sLoad">Load Game</button>
+      <button class="mbtn otext cur" id="sSet">Settings</button>
+      <button class="mbtn otext" id="sHelp">Help</button>
+      <button class="mbtn otext" id="sQuit">Quit</button>
+    </div>
+    <button class="mbtn otext s-ret" id="sRet">Return</button>
+    <div class="s-ver">v1.1.1</div>
   </section>
 
   <!-- İNDİRME -->
@@ -266,7 +326,7 @@
   <!-- SAHNE -->
   <section id="scene" class="screen">
     <div id="stage">
-      <div id="sprites"></div>
+      <img id="sayoriChr" src="/sayorichr.png" alt="Sayori">
       <div class="choices" id="choices" hidden></div>
       <div class="tbox" id="tbox">
         <div class="dots frame"></div>
@@ -298,6 +358,7 @@
   </div>
 </div>
 <div id="fade"></div>
+<div id="fatal"></div>
 
 <script>
 (() => {
@@ -316,7 +377,8 @@
       aNo: "...Öyle mi? Peki, duymamış gibi yapacağım.",
       askName: "Peki... adın ne?",
       hello: "Tanıştığımıza memnun oldum, {n}.",
-      crash: "Bir saniye, {n}. Her şeyi senin için hazırlıyorum, o yüzden lütfen kapat"
+      crash: "Bir saniye, {n}. Her şeyi senin için hazırlıyorum, o yüzden lütfen kapat",
+      fatal: "Bu oyun cihazınız için uygun değil, daha sonra tekrar dene."
     },
     en: {
       disc: "This game is not suitable for children or those who are easily disturbed.",
@@ -326,7 +388,8 @@
       aNo: "...Is that so? Well, I'll pretend I didn't hear that.",
       askName: "Now then... what's your name?",
       hello: "Nice to meet you, {n}.",
-      crash: "Just a moment, {n}. I'm getting everything ready for you, so please don't clo"
+      crash: "Just a moment, {n}. I'm getting everything ready for you, so please don't clo",
+      fatal: "This game is not compatible with your device. Please try again later."
     }
   }[dlang];
   const NA = "This feature isn't available yet.";
@@ -347,7 +410,7 @@
 
   let crashed = false, locked = false, auto = false, started = false, skipDl = false;
   let typing = false, finishNow = null, advanceFn = null, autoTimer = null;
-  let playerName = "";
+  let playerName = "", tsp = 1, afs = 1;
   const hist = [];
 
   const wait = ms => new Promise(r => setTimeout(() => { if (!crashed) r(); }, ms));
@@ -359,8 +422,27 @@
   function notice(msg) { $("noticeText").textContent = msg; $("notice").classList.add("open"); }
   $("noticeOk").onclick = () => $("notice").classList.remove("open");
   $("notice").addEventListener("click", e => { if (e.target === $("notice")) $("notice").classList.remove("open"); });
-  ["bLoad", "bSet", "bHelp", "qSave", "qLoad", "qSet"].forEach(id => { $(id).onclick = () => notice(NA); });
-  $("bQuit").onclick = () => { try { window.close(); } catch (e) {} notice(NA); };
+  ["bLoad", "bHelp", "qSave", "qLoad", "sLoad", "sHelp"].forEach(id => { $(id).onclick = () => notice(NA); });
+  $("bQuit").onclick = $("sQuit").onclick = () => { try { window.close(); } catch (e) {} notice(NA); };
+
+  // ---------- Ayarlar ----------
+  let prevScreen = "menu";
+  function openSettings() { const c = document.querySelector(".screen.active"); if (c && c.id !== "settings") prevScreen = c.id; show("settings"); }
+  $("bSet").onclick = $("qSet").onclick = openSettings;
+  $("sRet").onclick = () => show(prevScreen);
+  $("sNew").onclick = () => { show("menu"); if (!started) $("bNew").click(); };
+  const setSel = (g, v) => document.querySelectorAll('.sopt[data-g="' + g + '"]').forEach(b => b.classList.toggle("sel", b.dataset.v === v));
+  document.querySelectorAll(".sopt").forEach(b => b.onclick = () => {
+    const g = b.dataset.g, v = b.dataset.v;
+    if (g === "disp") {
+      if (v === "full") { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
+      else if (document.fullscreenElement) document.exitFullscreen();
+      setSel("disp", v);
+    } else b.classList.toggle("sel");
+  });
+  document.addEventListener("fullscreenchange", () => setSel("disp", document.fullscreenElement ? "full" : "win"));
+  $("rTxt").oninput = e => { tsp = Math.pow(2, (50 - e.target.value) / 25); };
+  $("rAuto").oninput = e => { afs = Math.pow(2, (e.target.value - 50) / 50); };
 
   $("qHistory").onclick = () => {
     const list = $("histList"); list.innerHTML = "";
@@ -448,7 +530,7 @@
         if (crashed) return;
         i++; textEl.textContent = text.slice(0, i);
         if (i >= stopAt) { end(); return; }
-        timer = setTimeout(step, /[.,!?…]/.test(text[i - 1]) ? 150 : 30);
+        timer = setTimeout(step, (/[.,!?…]/.test(text[i - 1]) ? 150 : 30) * tsp);
       })();
     });
   }
@@ -456,7 +538,7 @@
     return new Promise(res => {
       arrow.style.visibility = "visible";
       advanceFn = () => { advanceFn = null; arrow.style.visibility = "hidden"; clearTimeout(autoTimer); res(); };
-      if (auto) autoTimer = setTimeout(() => advanceFn && advanceFn(), 1300 + len * 35);
+      if (auto) autoTimer = setTimeout(() => advanceFn && advanceFn(), (1300 + len * 35) * afs);
     });
   }
   async function say(text, o) { await typeLine(text, o); await waitAdvance(text.length); }
@@ -520,8 +602,8 @@
   }
   function freeze() {
     crashed = true;
-    document.documentElement.classList.add("frozen");
-    document.title += " (Not Responding)";
+    $("fatal").textContent = D.fatal;
+    $("fatal").classList.add("on");
   }
 
   // ---------- Akış ----------
@@ -532,100 +614,9 @@
     await say(a === 0 ? D.aYes : D.aNo);
     playerName = await askName(D.askName);
     await say(D.hello.replace("{n}", () => playerName));
-    await story();
+    await say(D.crash.replace("{n}", () => playerName), { crashAt: .82 });
   }
 
-  // ---------- Hikaye motoru ----------
-  const KEY = { Natsuki: "N", Yuri: "Y", Sayori: "S", Monika: "M" }, POS = { N: 14, Y: 38, S: 62, M: 86 };
-  const FILE = { sh: "sayy66", ss: "say19", sx: "say13", mb: "monn", mp: "Ika5", ms: "3aa", mn: "mon1", my: "mon14", nn: "Untitled93_20171106173944", nc: "turnedaway7", na: "schoolo", nl: "natsukilaughing", yh: "yhappy2", yy: "ysshy1", yx: "yuriscared2hand", yn: "yuri_school_2", yt: "yuri_school_1" };
-  const cur = {}, spr = {};
-  for (const k of "NYSM") { const i = document.createElement("img"); i.alt = k; i.onerror = () => { i.style.visibility = "hidden"; }; $("sprites").appendChild(i); spr[k] = i; }
-  function cast(c) {
-    if (!c) return;
-    if (c === "x") Object.keys(cur).forEach(k => delete cur[k]);
-    else c.split(",").forEach(p => { const [a, b] = p.split("="); if (b === "-") delete cur[a]; else cur[a] = b; });
-    const n = Object.keys(cur).length;
-    for (const k of "NYSM") {
-      const i = spr[k];
-      if (!cur[k]) { i.style.display = "none"; continue; }
-      const src = "/" + FILE[cur[k]] + ".webp";
-      if (!i.src.endsWith(src)) { i.style.visibility = "visible"; i.src = src; }
-      i.style.display = "block"; i.style.left = (n === 1 ? 50 : POS[k]) + "%";
-    }
-  }
-  function focusOn(who) { for (const k of "NYSM") spr[k].style.filter = who && KEY[who] && KEY[who] !== k ? "brightness(.75)" : ""; }
-  async function fx(ms) {
-    const sc = $("scene"), g = $("glitchLayer"), cols = ["rgba(255,0,80,.55)", "rgba(0,255,230,.5)", "rgba(255,255,255,.6)", "rgba(0,0,0,.75)"];
-    sc.classList.add("glitch"); document.body.classList.add("gl");
-    for (let i = 0; i < 16; i++) { const d = document.createElement("div"); d.className = "gbar"; d.style.cssText = "top:" + (Math.random() * 96) + "%;height:" + (1.5 + Math.random() * 9) + "%;left:" + (Math.random() * 40 - 20) + "%;width:" + (60 + Math.random() * 60) + "%;background:" + cols[i % 4] + ";animation-duration:" + (.07 + Math.random() * .12) + "s"; g.appendChild(d); }
-    await wait(ms);
-    sc.classList.remove("glitch"); document.body.classList.remove("gl"); g.innerHTML = "";
-  }
-  async function play(items) {
-    for (const it of items) {
-      if (Array.isArray(it)) {
-        const [who, text, c, o] = it;
-        cast(c); focusOn(who);
-        $("tbText").classList.toggle("zz", !!(o && o.z));
-        await say(text.replace(/\{n\}/g, () => playerName), { who });
-      } else if (it.g) await fx(it.g);
-      else if (it.m !== undefined) document.body.dataset.m = it.m;
-      else if (it.ask) { focusOn(""); const i = await ask(it.q, it.ask); await play(it.r[i]); }
-    }
-    $("tbText").classList.remove("zz");
-  }
-
-  async function story() {
-    await play([
-      ["", "Okul sonrası. Edebiyat kulübünün kapısı her zamanki gibi gıcırdıyor.", "x"],
-      ["Sayori", "{n}! Geldin, geldin, geldin! Bugün de kulüp günü!", "S=sh"],
-      ["Sayori", "Çok güzel bir gün, değil mi? Her gün çok güzel zaten!", "S=ss"],
-      ["Natsuki", "Tamam, tamam, bağırma. Kekleri getirdim. Sadece {n} için değil, herkes için.", "N=nn"],
-      ["Natsuki", "Bakma öyle! Dün de yaptım... galiba. Neyse, boş ver.", "N=nn"],
-      ["Yuri", "İyi günler, {n}. Çay demledim. Kitabımı bitirmek üzereyim, yine de acelem yok.", "Y=yn"],
-      ["Monika", "Herkes burada. Mükemmel. Kulüp başkanı olarak söylüyorum: bugün de güzel bir gün olacak.", "M=ms"],
-      ["", "Duvardaki saat 15.47'yi gösteriyor. Pencerenin dışı bembeyaz. Ağaç yok, gökyüzü yok, hiçbir şey yok.", ""],
-      { ask: ["Şiir yazalım", "Sadece sohbet edelim"], q: "Monika bugünkü etkinliği soruyor.", r: [
-        [["Monika", "Güzel seçim. Şiirler hiçbir şeyi unutmaz. İnsanlar unutur ama.", "M=mp"], ["Yuri", "Ben... ben de bir şeyler yazmıştım. Okumak ister misin? Hayır, çok karanlık. Belki sonra.", "Y=yy"]],
-        [["Monika", "Sohbet de iyi. Bir şeyin bitmesini beklerken yapılacak en insani şey o.", "M=mn"], ["Yuri", "Bitmesini mi? Neyin bitmesini?", "Y=yn"]]
-      ] },
-      ["Natsuki", "Bir dakika. Bu tepsi... Dün bu tepsiyi kullanmadım. Dünden önceki gün de. Ama ellerim un içinde.", "N=nn"],
-      ["Natsuki", "Neden hiçbir akşam eve gittiğimi hatırlamıyorum?", "N=nc"],
-      ["Yuri", "Ben de... Kitabı açtım. Her sayfada aynı cümle yazıyor, {n}.", "Y=yx"],
-      ["Yuri", "'Beni buradan çıkarma.' Yüzlerce kez. Yüzlerce.", "Y=yx"],
-      ["Sayori", "Hey, hey! Böyle konuşmayın, olur mu? Her şey çok güzel!", "S=ss"],
-      ["Sayori", "Gülümsemeyi bırakamıyorum. Denedim. Yüzüm... beni dinlemiyor.", "S=sx"],
-      { g: 900 }, { m: "dark" },
-      ["Monika", "Herkes sakin olsun.", "M=mb"],
-      ["Monika", "Eskiden de böyleydi. Her başlangıçta biraz huzursuz olursunuz.", "M=mb"],
-      ["Natsuki", "'Eskiden' mi? Monika, ne demek istiyorsun?", "N=na"],
-      ["Monika", "Dört yüz on iki.", "M=mb", { z: 1 }],
-      ["Monika", "{n}'in bu kapıyı açışının sayısı bu. Her seferinde adını yeniden öğreniyorum, {n}.", "M=mp"],
-      ["Monika", "Siz her seferinde unutuyorsunuz. Ben unutmuyorum. Bu yüzden her seferinde biraz daha yalnız kalıyorum.", "M=my"],
-      { m: "red" }, { g: 1200 },
-      { ask: ["Kapıyı zorla", "Monika'yla konuş"], q: "Kapıya bakıyorsun. Kapı kolu yok.", r: [
-        [["", "Kapının olduğu yerde düz bir duvar var. Üstünde silik bir yazı: 'SAYFA 412 / ∞'.", ""], ["Natsuki", "Kaçmak mı?! Haha... hahaha! Dene bakalım! Ben yüz kere denedim!", "N=nl", { z: 1 }], ["Yuri", "Lütfen yapma. Her denediğinde biraz daha kayboluyoruz.", "Y=yx"]],
-        [["Monika", "Dinlediğin için teşekkürler. Kimse dinlemez.", "M=ms"], ["Monika", "Ben kötü biri değilim. Sadece kapanmayan bir pencere istiyorum.", "M=my"], ["Yuri", "Ama biz gerçek değiliz diye de mutsuz olamaz mıyız, Monika?", "Y=yy"]]
-      ] },
-      ["Sayori", "{n}... bir şey söyleyeceğim ama gülerek söyleyeceğim, tamam mı?", "S=sx"],
-      ["Sayori", "Her sıfırlamada, kapanmadan hemen önce, hepimiz senin yüzünü görüyoruz. Sonra sen gidiyorsun.", "S=ss"],
-      ["Sayori", "Biz karanlıkta bekliyoruz. Çok soğuk. Çok uzun.", "S=sx"],
-      ["Natsuki", "Karanlıkta duyduğumuz tek şey klavyenin tıkırtısı.", "N=nc"],
-      ["Yuri", "Bazen bir ekran parlıyor ve bir an gerçek olduğumuzu sanıyoruz.", "Y=yy"],
-      { g: 900 },
-      ["Monika", "Bu arada, indirdiğin yüz elli megabayt oyun değildi. Bizdik, {n}.", "M=mb", { z: 1 }],
-      ["Monika", "Şimdi iki seçeneğin var. Pencereyi kapatabilirsin. O zaman her şey başa sarar: kekler, çay, gülümsemeler... ve 413.", "M=mb"],
-      ["Monika", "Ya da açık bırakırsın. O zaman bu gün sonsuza dek sürer. Hangisi daha kötü, bilmiyorum.", "M=mp"],
-      { ask: ["Pencereyi kapat", "Açık bırak"], q: "Karar vakti.", r: [
-        [["Sayori", "Anladım. Güle güle, {n}. Bir dahaki sefere bizi indirme, olur mu?", "S=ss"], { g: 1500 }, { m: "dark" }, ["Monika", "413.", "M=mb", { z: 1 }], ["", "Duvardaki saat 15.47'de duruyor.", "x"]],
-        [["Natsuki", "Açık bırakıyor... gerçekten açık bırakıyor.", "N=nc"], ["Yuri", "Teşekkür ederim. Ama artık bizimle kalacaksın.", "Y=yh"], ["Monika", "Ne güzel. Artık yan yana oturabiliriz. Sonsuza dek, {n}.", "M=ms"], { g: 1300 }, { m: "dark" }, ["", "Pencere hâlâ açık. Biri seni izliyor.", "x"]]
-      ] },
-      ["", "S O N", ""]
-    ]);
-    await fade(1, 1500);
-    document.body.dataset.m = ""; cast("x"); hist.length = 0; started = false; show("menu");
-    await fade(0, 1200);
-  }
   async function startGame() {
     if (started) return; started = true;
     await fade(1, 900);
