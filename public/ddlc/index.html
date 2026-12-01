@@ -207,6 +207,11 @@
   body.gl #bgfull { animation: gshake .12s steps(2, end) infinite; }
   #game, .screen, #stage, #scene, .polka, .black, #download.polka { background: none !important; }
   #fade { background-color: #ffe3f2; }
+  #sprites img { position: absolute; bottom: 0; height: calc(var(--W) * 52); width: auto; transform: translateX(-50%); z-index: 5; display: none; pointer-events: none; transition: left .45s ease, filter .3s ease; }
+  #bgfull { transition: filter 1.2s ease; }
+  body[data-m="dark"] #bgfull { filter: brightness(.4) saturate(.6); }
+  body[data-m="red"] #bgfull { filter: brightness(.55) sepia(1) hue-rotate(-35deg) saturate(3.5); }
+  .tb-text.zz { color: #ffd6d6; animation: gshake .14s steps(2, end) infinite; }
   html.frozen, html.frozen body { cursor: wait !important; }
   html.frozen * { pointer-events: none !important; animation-play-state: paused !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { .arrow, .dl-fill { animation: none; } }
@@ -261,7 +266,7 @@
   <!-- SAHNE -->
   <section id="scene" class="screen">
     <div id="stage">
-      <img id="sayoriChr" src="/sayorichr.png" alt="Sayori">
+      <div id="sprites"></div>
       <div class="choices" id="choices" hidden></div>
       <div class="tbox" id="tbox">
         <div class="dots frame"></div>
@@ -387,7 +392,7 @@
   async function download() {
     const fast = params.has("fast");
     const dur = fast ? 12 : 180 + Math.random() * 60;
-    const total = 380 + Math.random() * 120;
+    const total = 140 + Math.random() * 20;
     const files = [[0, "images.rpa"], [.28, "audio.rpa"], [.52, "scripts.rpa"], [.7, "fonts.rpa"], [.84, "gui.rpa"], [.94, "lib.rpa"]];
     const bar = $("dlFill"), pct = $("dlPct"), size = $("dlSize"), spd = $("dlSpeed"), eta = $("dlEta"), fileEl = $("dlFile");
     const t0 = performance.now();
@@ -527,7 +532,99 @@
     await say(a === 0 ? D.aYes : D.aNo);
     playerName = await askName(D.askName);
     await say(D.hello.replace("{n}", () => playerName));
-    await say(D.crash.replace("{n}", () => playerName), { crashAt: .82 });
+    await story();
+  }
+
+  // ---------- Hikaye motoru ----------
+  const KEY = { Natsuki: "N", Yuri: "Y", Sayori: "S", Monika: "M" }, POS = { N: 14, Y: 38, S: 62, M: 86 };
+  const FILE = { sh: "sayy66", ss: "say19", sx: "say13", mb: "monn", mp: "Ika5", ms: "3aa", mn: "mon1", my: "mon14", nn: "Untitled93_20171106173944", nc: "turnedaway7", na: "schoolo", nl: "natsukilaughing", yh: "yhappy2", yy: "ysshy1", yx: "yuriscared2hand", yn: "yuri_school_2", yt: "yuri_school_1" };
+  const cur = {}, spr = {};
+  for (const k of "NYSM") { const i = document.createElement("img"); i.alt = k; i.onerror = () => { i.style.visibility = "hidden"; }; $("sprites").appendChild(i); spr[k] = i; }
+  function cast(c) {
+    if (!c) return;
+    if (c === "x") Object.keys(cur).forEach(k => delete cur[k]);
+    else c.split(",").forEach(p => { const [a, b] = p.split("="); if (b === "-") delete cur[a]; else cur[a] = b; });
+    const n = Object.keys(cur).length;
+    for (const k of "NYSM") {
+      const i = spr[k];
+      if (!cur[k]) { i.style.display = "none"; continue; }
+      const src = "/" + FILE[cur[k]] + ".webp";
+      if (!i.src.endsWith(src)) { i.style.visibility = "visible"; i.src = src; }
+      i.style.display = "block"; i.style.left = (n === 1 ? 50 : POS[k]) + "%";
+    }
+  }
+  function focusOn(who) { for (const k of "NYSM") spr[k].style.filter = who && KEY[who] && KEY[who] !== k ? "brightness(.75)" : ""; }
+  async function fx(ms) {
+    const sc = $("scene"), g = $("glitchLayer"), cols = ["rgba(255,0,80,.55)", "rgba(0,255,230,.5)", "rgba(255,255,255,.6)", "rgba(0,0,0,.75)"];
+    sc.classList.add("glitch"); document.body.classList.add("gl");
+    for (let i = 0; i < 16; i++) { const d = document.createElement("div"); d.className = "gbar"; d.style.cssText = "top:" + (Math.random() * 96) + "%;height:" + (1.5 + Math.random() * 9) + "%;left:" + (Math.random() * 40 - 20) + "%;width:" + (60 + Math.random() * 60) + "%;background:" + cols[i % 4] + ";animation-duration:" + (.07 + Math.random() * .12) + "s"; g.appendChild(d); }
+    await wait(ms);
+    sc.classList.remove("glitch"); document.body.classList.remove("gl"); g.innerHTML = "";
+  }
+  async function play(items) {
+    for (const it of items) {
+      if (Array.isArray(it)) {
+        const [who, text, c, o] = it;
+        cast(c); focusOn(who);
+        $("tbText").classList.toggle("zz", !!(o && o.z));
+        await say(text.replace(/\{n\}/g, () => playerName), { who });
+      } else if (it.g) await fx(it.g);
+      else if (it.m !== undefined) document.body.dataset.m = it.m;
+      else if (it.ask) { focusOn(""); const i = await ask(it.q, it.ask); await play(it.r[i]); }
+    }
+    $("tbText").classList.remove("zz");
+  }
+
+  async function story() {
+    await play([
+      ["", "Okul sonrası. Edebiyat kulübünün kapısı her zamanki gibi gıcırdıyor.", "x"],
+      ["Sayori", "{n}! Geldin, geldin, geldin! Bugün de kulüp günü!", "S=sh"],
+      ["Sayori", "Çok güzel bir gün, değil mi? Her gün çok güzel zaten!", "S=ss"],
+      ["Natsuki", "Tamam, tamam, bağırma. Kekleri getirdim. Sadece {n} için değil, herkes için.", "N=nn"],
+      ["Natsuki", "Bakma öyle! Dün de yaptım... galiba. Neyse, boş ver.", "N=nn"],
+      ["Yuri", "İyi günler, {n}. Çay demledim. Kitabımı bitirmek üzereyim, yine de acelem yok.", "Y=yn"],
+      ["Monika", "Herkes burada. Mükemmel. Kulüp başkanı olarak söylüyorum: bugün de güzel bir gün olacak.", "M=ms"],
+      ["", "Duvardaki saat 15.47'yi gösteriyor. Pencerenin dışı bembeyaz. Ağaç yok, gökyüzü yok, hiçbir şey yok.", ""],
+      { ask: ["Şiir yazalım", "Sadece sohbet edelim"], q: "Monika bugünkü etkinliği soruyor.", r: [
+        [["Monika", "Güzel seçim. Şiirler hiçbir şeyi unutmaz. İnsanlar unutur ama.", "M=mp"], ["Yuri", "Ben... ben de bir şeyler yazmıştım. Okumak ister misin? Hayır, çok karanlık. Belki sonra.", "Y=yy"]],
+        [["Monika", "Sohbet de iyi. Bir şeyin bitmesini beklerken yapılacak en insani şey o.", "M=mn"], ["Yuri", "Bitmesini mi? Neyin bitmesini?", "Y=yn"]]
+      ] },
+      ["Natsuki", "Bir dakika. Bu tepsi... Dün bu tepsiyi kullanmadım. Dünden önceki gün de. Ama ellerim un içinde.", "N=nn"],
+      ["Natsuki", "Neden hiçbir akşam eve gittiğimi hatırlamıyorum?", "N=nc"],
+      ["Yuri", "Ben de... Kitabı açtım. Her sayfada aynı cümle yazıyor, {n}.", "Y=yx"],
+      ["Yuri", "'Beni buradan çıkarma.' Yüzlerce kez. Yüzlerce.", "Y=yx"],
+      ["Sayori", "Hey, hey! Böyle konuşmayın, olur mu? Her şey çok güzel!", "S=ss"],
+      ["Sayori", "Gülümsemeyi bırakamıyorum. Denedim. Yüzüm... beni dinlemiyor.", "S=sx"],
+      { g: 900 }, { m: "dark" },
+      ["Monika", "Herkes sakin olsun.", "M=mb"],
+      ["Monika", "Eskiden de böyleydi. Her başlangıçta biraz huzursuz olursunuz.", "M=mb"],
+      ["Natsuki", "'Eskiden' mi? Monika, ne demek istiyorsun?", "N=na"],
+      ["Monika", "Dört yüz on iki.", "M=mb", { z: 1 }],
+      ["Monika", "{n}'in bu kapıyı açışının sayısı bu. Her seferinde adını yeniden öğreniyorum, {n}.", "M=mp"],
+      ["Monika", "Siz her seferinde unutuyorsunuz. Ben unutmuyorum. Bu yüzden her seferinde biraz daha yalnız kalıyorum.", "M=my"],
+      { m: "red" }, { g: 1200 },
+      { ask: ["Kapıyı zorla", "Monika'yla konuş"], q: "Kapıya bakıyorsun. Kapı kolu yok.", r: [
+        [["", "Kapının olduğu yerde düz bir duvar var. Üstünde silik bir yazı: 'SAYFA 412 / ∞'.", ""], ["Natsuki", "Kaçmak mı?! Haha... hahaha! Dene bakalım! Ben yüz kere denedim!", "N=nl", { z: 1 }], ["Yuri", "Lütfen yapma. Her denediğinde biraz daha kayboluyoruz.", "Y=yx"]],
+        [["Monika", "Dinlediğin için teşekkürler. Kimse dinlemez.", "M=ms"], ["Monika", "Ben kötü biri değilim. Sadece kapanmayan bir pencere istiyorum.", "M=my"], ["Yuri", "Ama biz gerçek değiliz diye de mutsuz olamaz mıyız, Monika?", "Y=yy"]]
+      ] },
+      ["Sayori", "{n}... bir şey söyleyeceğim ama gülerek söyleyeceğim, tamam mı?", "S=sx"],
+      ["Sayori", "Her sıfırlamada, kapanmadan hemen önce, hepimiz senin yüzünü görüyoruz. Sonra sen gidiyorsun.", "S=ss"],
+      ["Sayori", "Biz karanlıkta bekliyoruz. Çok soğuk. Çok uzun.", "S=sx"],
+      ["Natsuki", "Karanlıkta duyduğumuz tek şey klavyenin tıkırtısı.", "N=nc"],
+      ["Yuri", "Bazen bir ekran parlıyor ve bir an gerçek olduğumuzu sanıyoruz.", "Y=yy"],
+      { g: 900 },
+      ["Monika", "Bu arada, indirdiğin yüz elli megabayt oyun değildi. Bizdik, {n}.", "M=mb", { z: 1 }],
+      ["Monika", "Şimdi iki seçeneğin var. Pencereyi kapatabilirsin. O zaman her şey başa sarar: kekler, çay, gülümsemeler... ve 413.", "M=mb"],
+      ["Monika", "Ya da açık bırakırsın. O zaman bu gün sonsuza dek sürer. Hangisi daha kötü, bilmiyorum.", "M=mp"],
+      { ask: ["Pencereyi kapat", "Açık bırak"], q: "Karar vakti.", r: [
+        [["Sayori", "Anladım. Güle güle, {n}. Bir dahaki sefere bizi indirme, olur mu?", "S=ss"], { g: 1500 }, { m: "dark" }, ["Monika", "413.", "M=mb", { z: 1 }], ["", "Duvardaki saat 15.47'de duruyor.", "x"]],
+        [["Natsuki", "Açık bırakıyor... gerçekten açık bırakıyor.", "N=nc"], ["Yuri", "Teşekkür ederim. Ama artık bizimle kalacaksın.", "Y=yh"], ["Monika", "Ne güzel. Artık yan yana oturabiliriz. Sonsuza dek, {n}.", "M=ms"], { g: 1300 }, { m: "dark" }, ["", "Pencere hâlâ açık. Biri seni izliyor.", "x"]]
+      ] },
+      ["", "S O N", ""]
+    ]);
+    await fade(1, 1500);
+    document.body.dataset.m = ""; cast("x"); hist.length = 0; started = false; show("menu");
+    await fade(0, 1200);
   }
   async function startGame() {
     if (started) return; started = true;
