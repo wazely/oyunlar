@@ -12,6 +12,7 @@
     --u: min(1vw, 1.77778vh);
     --pink: #ff80bf;
     --pink-soft: #ffe6f4;
+    --bgpink: #ffcde9;
     --outline: #bb5599;
     --outline-dark: #7d2c63;
     --dot: #ffd5ef;
@@ -19,23 +20,22 @@
     --aller: "Aller", "Lato", "Segoe UI", system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bgpink); }
   body { font-family: var(--aller); color: #fff; user-select: none; -webkit-user-select: none; }
   button { font: inherit; border: 0; background: none; cursor: pointer; color: inherit; }
 
-  /* 16:9 sahne: ekran ne olursa olsun görüntü kesilmeden, oran bozulmadan sığar */
   #game {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: calc(var(--u) * 100); height: calc(var(--u) * 56.25);
-    overflow: hidden; background: #000;
+    overflow: hidden; background: var(--bgpink);
   }
 
-  .otext { color: #fff; -webkit-text-stroke: .15em var(--outline); paint-order: stroke fill; }
+  /* Daha beyaz yazı: ince ve koyu kontur (orijinal DDLC gibi) */
+  .otext { color: #fff; -webkit-text-stroke: .08em var(--outline); paint-order: stroke fill; }
   @supports not (paint-order: stroke fill) {
-    .otext { -webkit-text-stroke: 0; text-shadow: 0 0 2px var(--outline), 0 0 2px var(--outline), 1px 1px 0 var(--outline), -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline); }
+    .otext { -webkit-text-stroke: 0; text-shadow: 0 0 2px var(--outline), 1px 1px 0 var(--outline), -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline); }
   }
 
-  /* Pembe puantiyeli panel (konuşma kutusu / pencereler) */
   .dots {
     background-color: rgba(255, 183, 224, .92);
     background-image:
@@ -51,7 +51,6 @@
       0 calc(var(--u) * .45) calc(var(--u) * 1.3) rgba(125, 44, 99, .26);
   }
 
-  /* Beyaz zemin + pembe büyük puantiyeler (ana menü) */
   .polka {
     background-color: #fff;
     background-image:
@@ -61,40 +60,24 @@
     background-position: 0 0, calc(var(--u) * 8.4) calc(var(--u) * 10.8);
   }
 
-  /* İndirme ekranı: /menu.jpeg arka plan, blur/filtre yok */
   #download.polka {
     background-color: #ffe8f5;
     background-image: url("/menu.jpeg");
     background-size: 100% 100%;
     background-position: center center;
     background-repeat: no-repeat;
-    filter: none;
-    backdrop-filter: none;
   }
 
   .screen { position: absolute; inset: 0; display: none; overflow: hidden; }
   .screen.active { display: block; }
-  .black { background: #000; }
-
-  /* DDLC hafif sakura yaprağı katmanı */
-  .petals { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
-  .petal {
-    position: absolute; top: calc(var(--u) * -3);
-    width: calc(var(--u) * 1.35); height: calc(var(--u) * .9);
-    border-radius: 100% 0 100% 40%;
-    background: linear-gradient(135deg, #ffd1ea, #ff99cf);
-    opacity: .72;
-    animation: petalFall linear infinite;
-  }
-  @keyframes petalFall {
-    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
-    12% { opacity: .72; }
-    88% { opacity: .72; }
-    100% { transform: translate3d(calc(var(--u) * 9), calc(var(--u) * 60), 0) rotate(340deg); opacity: 0; }
-  }
+  /* Siyah yerine pembe arka plan */
+  .black { background: radial-gradient(circle at 50% 40%, #ffe6f4 0%, #ffcde9 70%, #ffb7de 100%); }
 
   /* ---------- Ana menü ---------- */
   .menu-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .menu-girls { position: absolute; right: calc(var(--u) * 1); bottom: 0; height: 100%; display: flex; align-items: flex-end; justify-content: flex-end; z-index: 3; pointer-events: none; }
+  .menu-girls img { height: calc(var(--u) * 50); width: auto; display: block; margin-left: calc(var(--u) * -4.5); filter: drop-shadow(0 calc(var(--u) * .2) calc(var(--u) * .5) rgba(125, 44, 99, .25)); }
+  .menu-girls img:nth-child(odd) { height: calc(var(--u) * 47); }
   .menu-logo { position: absolute; left: calc(var(--u) * 19); top: calc(var(--u) * 14.1); width: calc(var(--u) * 24.5); transform: translate(-50%, -50%); z-index: 4; }
   .menu-logo img, .menu-logo .logo-fallback { width: 100%; height: auto; display: block; filter: drop-shadow(0 calc(var(--u) * .22) calc(var(--u) * .45) rgba(125, 44, 99, .28)); }
   .logo-fallback { font: 700 calc(var(--u) * 3.6)/1.05 var(--riffic); text-align: center; }
@@ -112,7 +95,7 @@
     position: absolute; left: calc(var(--u) * -2.1); top: 50%;
     transform: translateY(-50%) translateX(calc(var(--u) * -.4));
     opacity: 0; color: #fff;
-    -webkit-text-stroke: .14em var(--outline); paint-order: stroke fill;
+    -webkit-text-stroke: .1em var(--outline); paint-order: stroke fill;
     transition: opacity .14s ease, transform .14s ease;
   }
   .mbtn:hover, .mbtn:focus-visible { color: #fff0f9; transform: translateX(calc(var(--u) * .8)); outline: none; }
@@ -120,7 +103,7 @@
   .mbtn:active { transform: translateX(calc(var(--u) * .4)) scale(.98); }
 
   /* ---------- İndirme ekranı ---------- */
-  .dl-card { position: relative; z-index: 4; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--u) * 56); padding: calc(var(--u) * 2.4) calc(var(--u) * 3); display: flex; flex-direction: column; gap: calc(var(--u) * 1.3); }
+  .dl-card { position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--u) * 56); padding: calc(var(--u) * 2.4) calc(var(--u) * 3); display: flex; flex-direction: column; gap: calc(var(--u) * 1.3); }
   .dl-card .logo { width: calc(var(--u) * 17); margin: 0 auto; display: block; cursor: default; filter: drop-shadow(0 calc(var(--u) * .15) calc(var(--u) * .3) rgba(125, 44, 99, .22)); }
   .dl-title { font: 600 max(14px, calc(var(--u) * 2))/1.2 var(--riffic); text-align: center; }
   .dl-track { height: calc(var(--u) * 2.2); border-radius: calc(var(--u) * 1.2); background: rgba(255, 255, 255, .92); border: calc(var(--u) * .22) solid #fff; box-shadow: inset 0 0 0 calc(var(--u) * .15) rgba(187, 85, 153, .38); overflow: hidden; }
@@ -132,17 +115,18 @@
   .dl-file { text-align: center; font: 400 max(10px, calc(var(--u) * 1.15))/1.3 var(--aller); }
   .dl-keep { text-align: center; font: 700 max(10px, calc(var(--u) * 1.05))/1.3 var(--aller); color: var(--outline-dark); }
 
-  /* ---------- Uyarı ve açılış ekranları ---------- */
+  /* ---------- Uyarı ve açılış ---------- */
   .screen.active.center-fill { display: flex; align-items: center; justify-content: center; text-align: center; }
-  #discText { max-width: calc(var(--u) * 70); font: 400 max(14px, calc(var(--u) * 2.1))/1.5 var(--aller); color: #fff; opacity: 0; transition: opacity 1.2s ease; padding: 0 calc(var(--u) * 2); }
+  #discText { max-width: calc(var(--u) * 70); font: 400 max(14px, calc(var(--u) * 2.1))/1.5 var(--aller); opacity: 0; transition: opacity 1.2s ease; padding: 0 calc(var(--u) * 2); }
   #discText.on { opacity: 1; }
   #splashBox { width: calc(var(--u) * 28); opacity: 0; transition: opacity 1.2s ease; }
   #splashBox.on { opacity: 1; }
-  #splashBox img, #splashBox .logo-fallback { width: 100%; height: auto; display: block; }
+  #splashBox img, #splashBox .logo-fallback { width: 100%; height: auto; display: block; filter: drop-shadow(0 calc(var(--u) * .2) calc(var(--u) * .4) rgba(125, 44, 99, .25)); }
 
   /* ---------- Sahne ---------- */
-  #scene { background: #000; }
+  #scene { background: var(--bgpink); }
   #stage { position: absolute; inset: 0; background: url(/background.jpg) 0 0 / 100% 100% no-repeat, linear-gradient(180deg, #ffd9ee 0%, #ffeef7 55%, #f5cce5 100%); }
+  #sayoriChr { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: calc(var(--u) * 54); width: auto; z-index: 5; pointer-events: none; }
   #glitchLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
   .gbar { position: absolute; mix-blend-mode: screen; animation: gflick .1s steps(1, end) infinite; }
   @keyframes gflick { 0% { opacity: 1; transform: translateX(0); } 33% { opacity: .15; transform: translateX(4%); } 66% { opacity: 1; transform: translateX(-6%); } }
@@ -166,11 +150,11 @@
     font: 600 max(13px, calc(var(--u) * 1.75))/1 var(--riffic);
   }
   .name-tag[hidden] { display: none; }
-  .tb-text { position: absolute; left: calc(var(--u) * 5.2); right: calc(var(--u) * 5.2); top: calc(var(--u) * 2.1); font: 400 max(13px, calc(var(--u) * 1.7))/1.38 var(--aller); letter-spacing: .01em; }
+  .tb-text { position: absolute; left: calc(var(--u) * 5.2); right: calc(var(--u) * 5.2); top: calc(var(--u) * 2.1); font: 400 max(13px, calc(var(--u) * 1.7))/1.38 var(--aller); letter-spacing: .01em; -webkit-text-stroke: .06em var(--outline-dark); }
   .arrow { position: absolute; right: calc(var(--u) * 1.8); bottom: calc(var(--u) * 1); font-size: max(12px, calc(var(--u) * 1.5)); animation: arrowbob 1s ease-in-out infinite; visibility: hidden; }
   @keyframes arrowbob { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(calc(var(--u) * .4)); } }
   .qmenu { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * .5); display: flex; justify-content: center; gap: calc(var(--u) * 1.5); font: 400 max(9px, calc(var(--u) * .95))/1 var(--aller); }
-  .qbtn { color: #fff; -webkit-text-stroke: .2em var(--outline); paint-order: stroke fill; padding: calc(var(--u) * .3) calc(var(--u) * .1); transition: transform .1s ease, color .1s ease; }
+  .qbtn { color: #fff; -webkit-text-stroke: .12em var(--outline); paint-order: stroke fill; padding: calc(var(--u) * .3) calc(var(--u) * .1); transition: transform .1s ease, color .1s ease; }
   .qbtn:hover { color: #fff0f9; transform: translateY(calc(var(--u) * -.1)); }
   .qbtn.off { color: #ebc4da; cursor: default; }
   .qbtn.on { color: #fff6a8; }
@@ -189,7 +173,7 @@
   #nameGo { font-size: max(14px, calc(var(--u) * 1.6)); }
 
   /* ---------- Katmanlar ---------- */
-  #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 50; }
+  #fade { position: fixed; inset: 0; background: var(--bgpink); opacity: 0; pointer-events: none; z-index: 50; }
   .overlay { position: absolute; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(60, 10, 40, .4); }
   .overlay.open { display: flex; }
   .pop { width: calc(var(--u) * 46); padding: calc(var(--u) * 2) calc(var(--u) * 2.4); text-align: center; display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
@@ -200,10 +184,9 @@
   .h-who { font: 600 max(12px, calc(var(--u) * 1.3)) var(--riffic); }
   .h-line { font: 400 max(12px, calc(var(--u) * 1.4))/1.35 var(--aller); }
 
-  /* Çökme: tamamen donma */
   html.frozen, html.frozen body { cursor: wait !important; }
   html.frozen * { pointer-events: none !important; animation-play-state: paused !important; transition: none !important; }
-  @media (prefers-reduced-motion: reduce) { .arrow, .dl-fill, .petal { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .arrow, .dl-fill { animation: none; } }
 </style>
 </head>
 <body>
@@ -217,7 +200,12 @@
       <circle cx="243" cy="181" r="172" fill="#fde0f1" stroke="#ffb0da" stroke-width="22"/>
       <path d="M0 720 L1280 720 L1280 655 Q640 692 0 655 Z" fill="#ffd6ee" opacity=".55"/>
     </svg>
-    <div class="petals" id="menuPetals" aria-hidden="true"></div>
+    <div class="menu-girls" aria-hidden="true">
+      <img src="/monika.png" alt="Monika">
+      <img src="/sayori.png" alt="Sayori">
+      <img src="/natsuki.png" alt="Natsuki">
+      <img src="/yuri.png" alt="Yuri">
+    </div>
     <div class="menu-logo"><img src="/ddlclogo.png" alt="Doki Doki Literature Club!"></div>
     <div class="menu-list">
       <button class="mbtn otext" id="bNew">New Game</button>
@@ -241,7 +229,7 @@
   </section>
 
   <!-- UYARI -->
-  <section id="disc" class="screen black center-fill"><div id="discText"></div></section>
+  <section id="disc" class="screen black center-fill"><div id="discText" class="otext"></div></section>
 
   <!-- AÇILIŞ LOGOSU -->
   <section id="splash" class="screen black center-fill"><div id="splashBox"><img class="logo" src="/ddlclogo.png" alt="Doki Doki Literature Club!"></div></section>
@@ -249,7 +237,7 @@
   <!-- SAHNE -->
   <section id="scene" class="screen">
     <div id="stage">
-      <div class="petals" id="scenePetals" aria-hidden="true"></div>
+      <img id="sayoriChr" src="/sayorichr.png" alt="Sayori">
       <div class="choices" id="choices" hidden></div>
       <div class="tbox" id="tbox">
         <div class="dots frame"></div>
@@ -287,25 +275,8 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  const dlang = params.get("lang") === "en" ? "en" : "tr";   // sadece diyaloglar (varsayılan Türkçe)
+  const dlang = params.get("lang") === "en" ? "en" : "tr";
   document.documentElement.lang = dlang;
-
-  // Hafif sakura yaprakları oluştur
-  ["menuPetals", "scenePetals"].forEach(containerId => {
-    const box = $(containerId);
-    if (!box) return;
-    for (let i = 0; i < 12; i++) {
-      const p = document.createElement("span");
-      p.className = "petal";
-      p.style.left = ((i * 8.5 + (i % 3) * 4) % 98) + "%";
-      p.style.animationDuration = (7 + (i % 5) * 1.8) + "s";
-      p.style.animationDelay = (-(i * 1.1)) + "s";
-      const s = 0.75 + (i % 4) * 0.2;
-      p.style.width = "calc(var(--u) * " + (1.35 * s).toFixed(2) + ")";
-      p.style.height = "calc(var(--u) * " + (0.9 * s).toFixed(2) + ")";
-      box.appendChild(p);
-    }
-  });
 
   const D = {
     tr: {
@@ -339,6 +310,10 @@
       d.textContent = "Doki Doki Literature Club!";
       img.replaceWith(d);
     }, { once: true });
+  });
+  // Karakter görseli yüklenemezse gizle
+  document.querySelectorAll(".menu-girls img, #sayoriChr").forEach(img => {
+    img.addEventListener("error", () => { img.style.display = "none"; }, { once: true });
   });
 
   let crashed = false, locked = false, auto = false, started = false, skipDl = false;
@@ -387,8 +362,8 @@
   // ---------- İndirme ekranı ----------
   async function download() {
     const fast = params.has("fast");
-    const dur = fast ? 12 : 180 + Math.random() * 60;       // 3–4 dakika
-    const total = 380 + Math.random() * 120;                // MB
+    const dur = fast ? 12 : 180 + Math.random() * 60;
+    const total = 380 + Math.random() * 120;
     const files = [[0, "images.rpa"], [.28, "audio.rpa"], [.52, "scripts.rpa"], [.7, "fonts.rpa"], [.84, "gui.rpa"], [.94, "lib.rpa"]];
     const bar = $("dlFill"), pct = $("dlPct"), size = $("dlSize"), spd = $("dlSpeed"), eta = $("dlEta"), fileEl = $("dlFile");
     const t0 = performance.now();
@@ -416,7 +391,7 @@
       }
       requestAnimationFrame(frame);
     });
-    if (skipDl) return;   // gizli atlama: hiçbir şey göstermeden geç
+    if (skipDl) return;
     pct.textContent = "100%"; size.textContent = total.toFixed(1) + " MB / " + total.toFixed(1) + " MB"; spd.textContent = "—"; eta.textContent = "00:00";
     $("dlTitle").textContent = "Download complete!";
     await wait(1500);
@@ -537,14 +512,13 @@
     await fade(0, 900);
     await download();
 
-    // İndirme bitti: kararma -> uyarı -> kararma -> logo -> kararma -> sahne
     await fade(1, 1400);
     show("disc");
     $("discText").textContent = D.disc;
     await fade(0, 500);
     await wait(500);
     $("discText").classList.add("on");
-    await wait(1200 + 7000);                 // belirir + 7 saniye ekranda kalır
+    await wait(1200 + 7000);
     $("discText").classList.remove("on");
     await wait(1500);
 
@@ -558,7 +532,7 @@
     await fade(1, 10);
     show("scene");
     await wait(900);
-    await fade(0, 2200);                     // arka plan siyahtan açılır
+    await fade(0, 2200);
     await script();
   }
   $("bNew").onclick = startGame;
