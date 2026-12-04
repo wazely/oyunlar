@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090d18">
+<title>BLOCKSHIFT — Tetris</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#151f31;--line:#26344a;--muted:#8290a8;--text:#f3f6ff;--cyan:#57e6db;--purple:#a58bff;--pink:#ff79bd;--cell:27px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#1c2b48 0,transparent 52%),var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;display:flex;justify-content:center;align-items:center;padding:22px}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:#192438;border-radius:12px;padding:11px 14px;cursor:pointer;transition:.18s}button:hover{border-color:#61718e;background:#22314a;transform:translateY(-1px)}button:active{transform:scale(.97)}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.app{width:min(100%,980px)}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:14px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),#4c91ff);display:grid;place-items:center;color:#08121d;font-size:23px;font-weight:900;box-shadow:0 8px 30px #57e6db35}.brand h1{font-size:20px;letter-spacing:2px;margin:0;font-weight:700}.brand p{margin:2px 0 0;color:var(--muted);font:10px 'DM Mono',monospace;letter-spacing:2px}.header-actions{display:flex;gap:8px}.icon-btn{width:42px;height:42px;padding:0;font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:start}.game-shell{background:linear-gradient(145deg,#121d30,#0d1422);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:0 25px 80px #0006}.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.eyebrow{font:10px 'DM Mono',monospace;color:var(--muted);letter-spacing:1.8px}.status{display:flex;align-items:center;gap:7px;font:10px 'DM Mono',monospace;color:var(--cyan)}.dot{width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 10px var(--cyan)}
+.board-wrap{position:relative;display:flex;justify-content:center;background:#070c16;border:1px solid #233047;border-radius:13px;padding:10px;overflow:hidden}.board-wrap:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#15263c35,transparent 45%);pointer-events:none}
+canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated}#board{width:min(100%,300px);aspect-ratio:1/2}
+.overlay{position:absolute;inset:10px;background:#080d18d9;backdrop-filter:blur(7px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;z-index:2;border-radius:8px}.overlay.hidden{display:none}.overlay h2{font-size:30px;margin:0 0 8px;letter-spacing:-1px}.overlay p{color:#aab6cb;font-size:13px;line-height:1.6;max-width:260px;margin:0 0 18px}.primary{background:linear-gradient(100deg,#55e4d5,#6eafff);border:0;color:#08121d;font-weight:700;padding:12px 24px}.primary:hover{background:linear-gradient(100deg,#7df5e8,#91c4ff)}
+.side{display:flex;flex-direction:column;gap:12px}.card{background:linear-gradient(145deg,#131e30,#101827);border:1px solid var(--line);border-radius:16px;padding:14px}.card-title{font:10px 'DM Mono',monospace;color:var(--muted);letter-spacing:1.6px;margin-bottom:12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat-label{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:1px}.stat-value{font:22px 'DM Mono',monospace;font-weight:500;margin-top:4px}.stat-value.accent{color:var(--cyan)}.next-area{display:flex;justify-content:center;align-items:center;min-height:85px;background:#090f1b;border:1px solid #202e43;border-radius:10px}.next-area canvas{width:120px;height:90px}.progress{height:5px;background:#263248;border-radius:9px;overflow:hidden;margin-top:9px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .2s}.side-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side-actions button{font-size:11px;padding:10px 6px}.side-actions .wide{grid-column:span 2}.help{font-size:11px;color:#9ba9bf;line-height:1.8}.key{font:10px 'DM Mono',monospace;background:#202d42;border:1px solid #34445e;border-radius:5px;padding:2px 5px;color:#e6edfa}
+.mobile-controls{display:none;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}.mobile-controls button{padding:13px 3px;font-size:17px;touch-action:none;user-select:none}.mobile-controls .drop{background:#203c4a;border-color:#28616a;color:var(--cyan)}
+footer{text-align:center;color:#64728a;font:9px 'DM Mono',monospace;letter-spacing:1.3px;margin-top:17px}
+@media(max-width:700px){body{padding:13px}.layout{grid-template-columns:minmax(0,1fr) 125px;gap:9px}.game-shell{padding:9px}.side{gap:8px}.card{padding:10px}.stats{grid-template-columns:1fr;gap:9px}.stat-value{font-size:18px}.card-title{font-size:9px;margin-bottom:8px}.next-area{min-height:72px}.next-area canvas{width:100px;height:72px}.side-actions{grid-template-columns:1fr}.side-actions .wide{grid-column:auto}.side-actions button{font-size:10px;padding:9px 3px}.help{font-size:9px}.brand h1{font-size:17px}.header-actions button{width:36px;height:36px}.mobile-controls{display:grid}.game-top{margin-bottom:8px}.board-wrap{padding:6px}#board{width:min(100%,280px)}}
+@media(max-width:390px){.layout{grid-template-columns:minmax(0,1fr) 108px}.brand p{font-size:8px}.card{padding:8px}.stat-value{font-size:16px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div class="brand"><div class="logo">▦</div><div><h1>BLOCKSHIFT</h1><p>THE CLASSIC, REBUILT</p></div></div>
+ <div class="header-actions"><button class="icon-btn" id="soundBtn" title="Toggle sound" aria-label="Toggle sound">♫</button><button class="icon-btn" id="pauseBtn" title="Pause" aria-label="Pause">Ⅱ</button></div>
+</header>
+<div class="layout">
+ <section class="game-shell">
+  <div class="game-top"><span class="eyebrow">PLAYFIELD · 10 × 20</span><span class="status"><i class="dot"></i><span id="statusText">READY</span></span></div>
+  <div class="board-wrap">
+   <canvas id="board" width="300" height="600" aria-label="Tetris game board"></canvas>
+   <div class="overlay" id="overlay"><h2 id="overlayTitle">Ready?</h2><p id="overlayText">Stack the blocks, clear lines, and chase your high score.</p><button class="primary" id="startBtn">START GAME</button></div>
+  </div>
+  <div class="mobile-controls">
+   <button data-act="left" aria-label="Move left">←</button><button data-act="rotate" aria-label="Rotate">↻</button><button data-act="right" aria-label="Move right">→</button><button data-act="down" aria-label="Soft drop">↓</button><button class="drop" data-act="drop" aria-label="Hard drop">⇊</button>
+  </div>
+ </section>
+ <aside class="side">
+  <div class="card"><div class="card-title">PERFORMANCE</div><div class="stats">
+   <div><div class="stat-label">SCORE</div><div class="stat-value accent" id="score">0</div></div>
+   <div><div class="stat-label">BEST</div><div class="stat-value" id="best">0</div></div>
+   <div><div class="stat-label">LINES</div><div class="stat-value" id="lines">0</div></div>
+   <div><div class="stat-label">LEVEL</div><div class="stat-value" id="level">1</div></div>
+  </div><div class="progress"><div id="levelProgress"></div></div></div>
+  <div class="card"><div class="card-title">NEXT PIECE</div><div class="next-area"><canvas id="next" width="120" height="90"></canvas></div></div>
+  <div class="card"><div class="card-title">HOLD</div><div class="next-area"><canvas id="hold" width="120" height="90"></canvas></div></div>
+  <div class="card"><div class="card-title">GAME CONTROLS</div><div class="side-actions">
+   <button id="restartBtn">↻ Restart</button><button id="holdBtn">⇧ Hold</button><button class="wide" id="pauseSideBtn">Ⅱ Pause / Resume</button>
+  </div></div>
+  <div class="card"><div class="card-title">HOW TO PLAY</div><div class="help"><span class="key">←</span> <span class="key">→</span> Move<br><span class="key">↑</span> Rotate<br><span class="key">↓</span> Soft drop<br><span class="key">Space</span> Hard drop<br><span class="key">C</span> Hold piece<br><span class="key">P</span> Pause</div></div>
+ </aside>
+</div>
+<footer>BLOCKSHIFT © 2026 &nbsp;·&nbsp; BUILT FOR THE LOVE OF THE GAME</footer>
+</main>
+<script>
+(() => {
+'use strict';
+const COLS=10, ROWS=20, SIZE=30;
+const COLORS={I:'#55dce8',J:'#648cff',L:'#ffad5c',O:'#f5d45e',S:'#72df9a',T:'#b18aff',Z:'#ff718e'};
+const SHAPES={
+ I:[[1,1,1,1]], J:[[1,0,0],[1,1,1]], L:[[0,0,1],[1,1,1]],
+ O:[[1,1],[1,1]], S:[[0,1,1],[1,1,0]], T:[[0,1,0],[1,1,1]], Z:[[1,1,0],[0,1,1]]
+};
+const boardCanvas=document.getElementById('board'), ctx=boardCanvas.getContext('2d');
+const nextCtx=document.getElementById('next').getContext('2d'), holdCtx=document.getElementById('hold').getContext('2d');
+const $=id=>document.getElementById(id);
+let board, current, queue=[], held=null, canHold=true, score=0, lines=0, level=1;
+let running=false, paused=false, over=false, last=0, dropCounter=0, raf=0, sound=true, audio=null;
+let best=Number(localStorage.getItem('blockshift-best')||0);
+$('best').textContent=best.toLocaleString();
+function cloneShape(type){return SHAPES[type].map(row=>row.slice())}
+function randomPiece(){const type=Object.keys(SHAPES)[Math.floor(Math.random()*7)];return {type,matrix:cloneShape(type),x:0,y:0}}
+function shuffleBag(){let bag=Object.keys(SHAPES);for(let i=bag.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}return bag}
+let bag=[];
+function nextType(){if(!bag.length)bag=shuffleBag();return bag.pop()}
+function makePiece(type){return {type,matrix:cloneShape(type),x:Math.floor((COLS-SHAPES[type][0].length)/2),y:0}}
+function refill(){while(queue.length<5)queue.push(nextType())}
+function spawn(){refill();current=makePiece(queue.shift());canHold=true;if(collides(current,0,0)){endGame();return}drawAll()}
+function collides(p,dx,dy,matrix=p.matrix){for(let y=0;y<matrix.length;y++)for(let x=0;x<matrix[y].length;x++)if(matrix[y][x]){let nx=p.x+x+dx,ny=p.y+y+dy;if(nx<0||nx>=COLS||ny>=ROWS)return true;if(ny>=0&&board[ny][nx])return true}return false}
+function merge(){current.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v&&current.y+y>=0)board[current.y+y][current.x+x]=current.type}));}
+function clearLines(){let count=0;for(let y=ROWS-1;y>=0;y--){if(board[y].every(Boolean)){board.splice(y,1);board.unshift(Array(COLS).fill(0));count++;y++}}if(count){const points=[0,100,300,500,800][count]*level;score+=points;lines+=count;const newLevel=Math.floor(lines/10)+1;if(newLevel>level){level=newLevel;playTone(660,.12)}else playTone(440,.08);updateStats();}}
+function lock(){merge();clearLines();spawn();playTone(190,.035)}
+function move(dx,dy=0){if(!running||paused||over)return false;if(!collides(current,dx,dy)){current.x+=dx;current.y+=dy;drawAll();return true}if(dy>0)lock();return false}
+function rotate(){if(!running||paused||over)return;const old=current.matrix;const rotated=old[0].map((_,i)=>old.map(row=>row[i]).reverse());for(const kick of [0,-1,1,-2,2])if(!collides(current,kick,0,rotated)){current.x+=kick;current.matrix=rotated;playTone(330,.035);drawAll();return}}
+function hardDrop(){if(!running||paused||over)return;let distance=0;while(!collides(current,0,1)){current.y++;distance++}score+=distance*2;updateStats();lock();playTone(120,.07)}
+function holdPiece(){if(!running||paused||over||!canHold)return;const type=current.type;if(held){current=makePiece(held);held=type;if(collides(current,0,0)){endGame();return}}else{held=type;spawn()}canHold=false;drawAll();playTone(280,.05)}
+function updateStats(){$('score').textContent=score.toLocaleString();$('lines').textContent=lines;$('level').textContent=level;$('levelProgress').style.width=(lines%10)*10+'%';if(score>best){best=score;localStorage.setItem('blockshift-best',best);$('best').textContent=best.toLocaleString()}}
+function roundedRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function drawCell(c,x,y,size,color,alpha=1){c.globalAlpha=alpha;const inset=Math.max(1,size*.055),r=size*.19;c.fillStyle=color;roundedRect(c,x+inset,y+inset,size-2*inset,size-2*inset,r);c.fillStyle='#ffffff';c.globalAlpha=alpha*.22;roundedRect(c,x+inset+2,y+inset+2,size-2*inset-4,Math.max(2,size*.13),r*.6);c.globalAlpha=1}
+function drawBoard(){ctx.clearRect(0,0,300,600);ctx.fillStyle='#080e19';ctx.fillRect(0,0,300,600);ctx.strokeStyle='#1a2739';ctx.lineWidth=1;for(let x=0;x<=COLS;x++){ctx.beginPath();ctx.moveTo(x*SIZE,0);ctx.lineTo(x*SIZE,600);ctx.stroke()}for(let y=0;y<=ROWS;y++){ctx.beginPath();ctx.moveTo(0,y*SIZE);ctx.lineTo(300,y*SIZE);ctx.stroke()}
+ board.forEach((row,y)=>row.forEach((v,x)=>{if(v)drawCell(ctx,x*SIZE,y*SIZE,SIZE,COLORS[v])}));
+ if(current){let ghostY=current.y;while(!collides(current,0,ghostY-current.y+1))ghostY++;current.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v){drawCell(ctx,(current.x+x)*SIZE,(ghostY+y)*SIZE,SIZE,COLORS[current.type],.22);drawCell(ctx,(current.x+x)*SIZE,(current.y+y)*SIZE,SIZE,COLORS[current.type])}}))}
+}
+function drawMini(c,type){c.clearRect(0,0,120,90);if(!type)return;const m=SHAPES[type],s=19,w=m[0].length*s,h=m.length*s,ox=(120-w)/2,oy=(90-h)/2;m.forEach((r,y)=>r.forEach((v,x)=>{if(v)drawCell(c,ox+x*s,oy+y*s,s,COLORS[type])}))}
+function drawAll(){drawBoard();drawMini(nextCtx,queue[0]);drawMini(holdCtx,held)}
+function updateStatus(t){$('statusText').textContent=t}
+function startGame(){cancelAnimationFrame(raf);board=Array.from({length:ROWS},()=>Array(COLS).fill(0));queue=[];bag=[];held=null;score=0;lines=0;level=1;running=true;paused=false;over=false;dropCounter=0;last=0;updateStats();refill();spawn();$('overlay').classList.add('hidden');$('pauseBtn').textContent='Ⅱ';updateStatus('PLAYING');raf=requestAnimationFrame(loop)}
+function endGame(){running=false;over=true;updateStatus('GAME OVER');$('overlayTitle').textContent='Game Over';$('overlayText').textContent=`Final score: ${score.toLocaleString()} · Lines cleared: ${lines}. Ready for another round?`;$('startBtn').textContent='PLAY AGAIN';$('overlay').classList.remove('hidden');playTone(110,.2);drawBoard()}
+function togglePause(){if(!running||over)return;paused=!paused;$('pauseBtn').textContent=paused?'▶':'Ⅱ';if(paused){updateStatus('PAUSED');$('overlayTitle').textContent='Paused';$('overlayText').textContent='Take a breath. Your stack is waiting.';$('startBtn').textContent='RESUME';$('overlay').classList.remove('hidden')}else{$('overlay').classList.add('hidden');updateStatus('PLAYING');last=0;raf=requestAnimationFrame(loop)}}
+function loop(time=0){if(!running||paused||over)return;const delta=Math.min(time-last,100);last=time;dropCounter+=delta;const interval=Math.max(85,850-(level-1)*65);if(dropCounter>interval){move(0,1);dropCounter=0}drawBoard();raf=requestAnimationFrame(loop)}
+function playTone(freq,duration){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
+function act(a){if(a==='left')move(-1);if(a==='right')move(1);if(a==='down'){if(move(0,1)){score++;updateStats()}}if(a==='rotate')rotate();if(a==='drop')hardDrop();if(a==='hold')holdPiece()}
+document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','c','C','p','P'];if(keys.includes(e.key))e.preventDefault();if(e.repeat&&['ArrowUp',' ','c','C','p','P'].includes(e.key))return;switch(e.key){case'ArrowLeft':act('left');break;case'ArrowRight':act('right');break;case'ArrowDown':act('down');break;case'ArrowUp':act('rotate');break;case' ':act('drop');break;case'c':case'C':act('hold');break;case'p':case'P':togglePause();break}});
+document.querySelectorAll('[data-act]').forEach(btn=>{const a=btn.dataset.act;btn.addEventListener('pointerdown',e=>{e.preventDefault();act(a)})});
+$('startBtn').addEventListener('click',()=>{if(paused&&running){paused=false;$('overlay').classList.add('hidden');$('pauseBtn').textContent='Ⅱ';updateStatus('PLAYING');last=0;raf=requestAnimationFrame(loop)}else startGame()});
+$('restartBtn').addEventListener('click',startGame);$('holdBtn').addEventListener('click',()=>act('hold'));$('pauseBtn').addEventListener('click',togglePause);$('pauseSideBtn').addEventListener('click',togglePause);
+$('soundBtn').addEventListener('click',()=>{sound=!sound;$('soundBtn').textContent=sound?'♫':'♪';if(sound)playTone(520,.06)});
+board=Array.from({length:ROWS},()=>Array(COLS).fill(0));refill();drawAll();drawBoard();
+})();
+</script>
+</body>
+</html>
