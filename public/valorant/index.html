@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yükleniyor...</title>
+<style>
+  :root { --duration: 50s; --accent: #e8b04a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+  /* Giriş ekranı */
+  #intro { position: fixed; inset: 0; background: #000; }
+  #bg {
+    position: absolute; inset: 0;
+    background: url("https://enbabaoyunlarburada.vercel.app/login2.png") center / cover no-repeat;
+    opacity: 0;
+    filter: brightness(0) blur(8px);
+    transform: scale(1.12);
+    animation: reveal 3.5s ease-out 0.4s forwards, drift 50s linear 0.4s forwards;
+  }
+  /* karanlıktan aydınlığa açılma */
+  @keyframes reveal {
+    0%   { opacity: 0; filter: brightness(0) blur(8px); }
+    40%  { opacity: 1; filter: brightness(0.25) blur(4px); }
+    100% { opacity: 1; filter: brightness(1) blur(0); }
+  }
+  @keyframes drift { from { transform: scale(1.12); } to { transform: scale(1); } }
+
+  /* kenarlarda vinyet karartma */
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.85) 100%);
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+
+  /* hafif titreyen kararma katmanı */
+  #flicker { position: absolute; inset: 0; background: #000; pointer-events: none; opacity: 0; animation: flick 7s steps(1) infinite 4s; }
+  @keyframes flick { 0%,100%{opacity:0} 91%{opacity:.18} 92%{opacity:0} 94%{opacity:.28} 95%{opacity:0} }
+
+  /* loading bar */
+  #loader {
+    position: absolute; left: 50%; top: 68%;
+    width: min(520px, 78vw); transform: translateX(-50%);
+    opacity: 0; animation: fadein 1.5s ease 3s forwards;
+  }
+  @keyframes fadein { to { opacity: 1; } }
+  .track {
+    height: 14px; border-radius: 999px; overflow: hidden;
+    background: rgba(0,0,0,.6);
+    border: 1px solid rgba(255,255,255,.25);
+    box-shadow: 0 0 24px rgba(0,0,0,.8);
+  }
+  .fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #a8691c, var(--accent), #fff3c9);
+    box-shadow: 0 0 14px var(--accent);
+    border-radius: inherit;
+  }
+  .info {
+    display: flex; justify-content: space-between; margin-top: 10px;
+    color: #fff; font-size: 14px; letter-spacing: .04em;
+    text-shadow: 0 2px 8px #000;
+  }
+
+  /* Oyun ekranı */
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000; opacity: 0; pointer-events: none; }
+  #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 5; transition: opacity 1.4s ease; }
+  body.done #fade { opacity: 1; }
+  body.show #fade { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #flicker, #vignette { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div id="bg"></div>
+  <div id="vignette"></div>
+  <div id="flicker"></div>
+  <div id="loader" aria-live="polite">
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="info"><span id="msg">Yükleniyor</span><span id="pct">0%</span></div>
+  </div>
+</div>
+
+<div id="fade"></div>
+<iframe {
+  var TOTAL = 50000; // 50 saniye
+  var URL_GAME = "https://riotgames-login.vercel.app/";
+  var fill = document.getElementById("fill");
+  var pct = document.getElementById("pct");
+  var msg = document.getElementById("msg");
+  var messages = ["Yükleniyor", "Kaynaklar hazırlanıyor", "Sunucuya bağlanılıyor", "Neredeyse hazır"];
+  var start = null;
+
+  function tick(t) {
+    if (start === null) start = t;
+    var p = Math.min((t - start) / TOTAL, 1);
+    fill.style.width = (p  id="game" title="Oyun" allow="fullscreen; autoplay; clipboard-write"></iframe>
+
+<script>
+(function ()* 100) + "%";
+    pct.textContent = Math.floor(p * 100) + "%";
+    msg.textContent = messages[Math.min(Math.floor(p * messages.length), messages.length - 1)];
+    if (p < 1) { requestAnimationFrame(tick); } else { finish(); }
+  }
+
+  function finish() {
+    document.body.classList.add("done");           // ekran kararır
+    setTimeout(function () {
+      var f = document.getElementById("game");
+      f.src = URL_GAME;
+      f.style.opacity = "1";
+      f.style.pointerEvents = "auto";
+      document.getElementById("intro").style.display = "none";
+      document.title = "Oyun";
+      document.body.classList.remove("done");
+      document.body.classList.add("show");         // karanlıktan oyuna açılır
+    }, 1500);
+  }
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
