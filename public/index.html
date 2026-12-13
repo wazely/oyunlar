@@ -4,6 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+function hataGoster(m){var d=document.getElementById("hata");if(!d){d=document.createElement("pre");d.id="hata";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:200000;background:#b00020;color:#fff;padding:12px;font:13px monospace;white-space:pre-wrap";(document.body||document.documentElement).appendChild(d)}d.textContent+=m+"\n"}
+addEventListener("error",function(e){if(e.message)hataGoster("Hata: "+e.message+" (satır "+e.lineno+")")});
+addEventListener("DOMContentLoaded",function(){if(!window.__tamam)hataGoster("Dosya yarım yüklenmiş: sonu eksik.")});
+</script>
 <title>Unblocked Games - by ato</title>
 <script>
   try { if (localStorage.getItem("xmas") !== "0") document.documentElement.classList.add("xmas"); }
@@ -243,6 +248,7 @@ html.xmas .lights { display: flex; }
 
 #intro{animation:introOut 1.2s ease 6.5s forwards}
 @keyframes introOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+.tab-ind{display:none}.tab.active{background:linear-gradient(transparent 20%,var(--hi) 20% 80%,transparent 80%);border-radius:6px}
 </style>
 </head>
 <body>
@@ -287,7 +293,7 @@ html.xmas .lights { display: flex; }
 
     <div id="tab-home">
     <section class="hero">
-      <h1><span id="typed"></span><span class="cursor" aria-hidden="true"></span></h1>
+      <h1><span id="typed">Bütün oyunlar engelsizdir</span><span class="cursor" aria-hidden="true"></span></h1>
 
       <div class="credit">
         made by <span class="rgb">ato</span>
@@ -373,6 +379,7 @@ html.xmas .lights { display: flex; }
   </div>
 
 <script>
+
   // ---- Oyun kartları: yeni oyun eklemek için listeye bir satır ekle ----
   const BASE = "https://enbabaoyunlarburada.vercel.app";
   const games = [
@@ -704,7 +711,76 @@ html.xmas .lights { display: flex; }
     emptyEl.style.display = list.length ? "none" : "block";
   }
 
-  // ---- WhoAmI: tarayıcı/cihaz bilgileri (hepsi yerelde okunur) ----
+  // ---- Tam ekran oyun katmanı ----
+  const overlay = document.getElementById("gameOverlay");
+  const frame = document.getElementById("gameFrame");
+  function openGame(url) {
+    frame.src = url;
+    overlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeGame() {
+    overlay.classList.remove("open");
+    frame.src = "about:blank";
+    document.body.style.overflow = "";
+  }
+  document.getElementById("gameClose").addEventListener("click", closeGame);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && overlay.classList.contains("open")) closeGame(); });
+
+  render();
+  document.getElementById("q").addEventListener("input", e => render(e.target.value));
+</script>
+<script>
+// ---- Başlık: harf harf yazılır, sonra silme tuşuna basılmış gibi silinir ----
+  const daysLeft = Math.ceil((new Date(2027, 0, 1) - new Date()) / 86400000);
+  // [metin, kalın yazılacak kısım]
+  const phrases = [
+    ["Bütün oyunlar engelsizdir"],
+    ["Tamamen ücretsiz"],
+    ["Denediğin için teşekkürler!"],
+    ["Bir oyunu denesene"],
+    ["Seekr launcher bir harika!"],
+    ["Her hafta yeni oyun ekleniyor.."],
+    ["Mutlu noeller 🩵"]
+  ];
+  if (daysLeft > 0) phrases.push(["2027’ye " + daysLeft + " gün kaldı!", String(daysLeft)]);
+  const el = document.getElementById("typed");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const escT = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  function typeRender(ph, c) {
+    const chars = Array.from(ph[0]);
+    const shown = chars.slice(0, c).join("");
+    if (!ph[1]) { el.textContent = shown; return; }
+    const bs = ph[0].indexOf(ph[1]), be = bs + ph[1].length;
+    const n = shown.length;
+    el.innerHTML = escT(shown.slice(0, bs)) + "<b>" + escT(shown.slice(bs, be)) + "</b>" + escT(shown.slice(be));
+  }
+
+  if (reduce) {
+    let i = 0;
+    typeRender(phrases[0], 999);
+    setInterval(() => { i = (i + 1) % phrases.length; typeRender(phrases[i], 999); }, 3000);
+  } else {
+    let p = 0, c = 0, deleting = false;
+    function tick() {
+      const ph = phrases[p], len = Array.from(ph[0]).length;
+      if (!deleting) {
+        c++;
+        typeRender(ph, c);
+        if (c === len) { deleting = true; return setTimeout(tick, 1600); }
+        setTimeout(tick, 70 + Math.random() * 50);
+      } else {
+        c--;
+        typeRender(ph, c);
+        if (c === 0) { deleting = false; p = (p + 1) % phrases.length; return setTimeout(tick, 400); }
+        setTimeout(tick, 35);
+      }
+    }
+    tick();
+  }
+</script>
+<script>
+// ---- WhoAmI: tarayıcı/cihaz bilgileri (hepsi yerelde okunur) ----
   let info = [];
   const whoBody = document.getElementById("whoBody");
   const whoCount = document.getElementById("whoCount");
@@ -1027,8 +1103,9 @@ html.xmas .lights { display: flex; }
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { btn.textContent = "Kopyalandı!"; }).catch(() => { btn.textContent = "Kopyalanamadı"; });
     setTimeout(() => { btn.textContent = "Kopyala"; }, 1500);
   });
-
-  // ---- Sekmeler ----
+</script>
+<script>
+// ---- Sekmeler ----
   let whoLoaded = false;
   const tabBtns = document.querySelectorAll(".tab");
   function showTab(name) {
@@ -1056,8 +1133,9 @@ html.xmas .lights { display: flex; }
   window.addEventListener("resize", moveInd);
   window.addEventListener("load", moveInd);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInd);
-
-  // ---- Terminal ----
+</script>
+<script>
+// ---- Terminal ----
   (function () {
     const termEl = document.getElementById("term");
     const body = document.getElementById("termBody");
@@ -1497,63 +1575,4 @@ html.xmas .lights { display: flex; }
       document.body.style.overflow = on ? "hidden" : "";
       fsBtn.innerHTML = on ? ICON_COL : ICON_EXP;
       try {
-        if (on && !document.fullscreenElement && termEl.requestFullscreen) { const r = termEl.requestFullscreen(); if (r && r.catch) r.catch(() => {}); }
-        if (!on && document.fullscreenElement && document.exitFullscreen) { const r = document.exitFullscreen(); if (r && r.catch) r.catch(() => {}); }
-      } catch (e) {}
-      if (on) renderPanel();
-      setTimeout(() => { scroll(); inp.focus(); }, 50);
-    }
-    fsBtn.addEventListener("click", () => setFull(!isFull()));
-    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && isFull()) setFull(false); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && isFull()) setFull(false); });
-
-    // ---- aicode ----
-    const AI_URL = "https://api.apiaifree.com/v1/chat/completions";
-    const AI_PREFIX = "Senden bir kod yazmanı isteyeceğim fakat cevap verirken hiçbirşey deme sadece kodu yaz cevap olarak, Microsoft Visual Studio kullanıyorum ve orda Windows Forms App (NET Framework) kullanıyorum, bunun için bana bir kod ver fakat Button1_Click, private void gibi başta yazılması gereken yerleri yazma, vereceğin kod tek bir buton için olucak, user system gibi şeyleride sen yazma  sadece bizim yazdığımız yeri yaz ve son olarak // gibi açıklamaları koda ekleme, istediğim kod şu: ";
-    function cleanCode(s) {
-      const blocks = [];
-      s.replace(/```[^\n`]*\n([\s\S]*?)(?:```|$)/g, (m, c) => { blocks.push(c.replace(/\s+$/, "")); return m; });
-      return blocks.length ? blocks.join("\n\n") : s.trim();
-    }
-    function copyText(s) {
-      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(s);
-      return new Promise((res, rej) => {
-        const ta = document.createElement("textarea");
-        ta.value = s; ta.style.cssText = "position:fixed;opacity:0;top:0;left:0";
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy") ? res() : rej(); } catch (e) { rej(e); }
-        ta.remove();
-      });
-    }
-    async function cmdAicode(promptText) {
-      if (!promptText) { out(t("ai_usage"), "t-warn"); return; }
-      const ctrl = new AbortController();
-      const poll = setInterval(() => { if (aborted) ctrl.abort(); }, 80);
-      const waitEl = out(t("ai_wait"), "t-dim");
-      let box = null, text = "";
-      const push = chunk => {
-        if (!chunk) return;
-        text += chunk;
-        if (!box) { waitEl.remove(); box = out("", "t-code"); }
-        box.textContent = text; scroll();
-      };
-      try {
-        const send = stream => fetch(AI_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: "free-ai", stream: stream, messages: [{ role: "user", content: AI_PREFIX + promptText }] }),
-          signal: ctrl.signal
-        });
-        let res = await send(true);
-        if (!res.ok) res = await send(false); // stream desteklenmezse normal istek
-        const ct = res.headers.get("content-type") || "";
-        if (res.body && ct.includes("text/event-stream")) {
-          const reader = res.body.getReader(), dec = new TextDecoder();
-          let buf = "";
-          for (;;) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            buf += dec.decode(value, { stream: true });
-            const lines = buf.split("\n"); buf = lines.pop();
-            for (const ln of lines) {
-              cons
+        if (on && !document.fullscreenElement && termEl.requestFullscreen) { const r = termEl.requestFull
